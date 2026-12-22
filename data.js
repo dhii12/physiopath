@@ -686,7 +686,7 @@ window.PhysioApp.PATHOLOGIES = [
     id: 'lumbar_disc',
     name: 'Lumbar Disc Herniation / Radiculopathy',
     shortName: 'Lumbar Disc / Sciatica',
-    category: 'acute',
+    category: 'neural',
     region: 'Lumbar Spine',
     supportsContinuum: false,
     defaultStage: null,
@@ -875,3 +875,871 @@ window.PhysioApp.sampleWeekMetrics = function (w, traj) {
     phaseLabel
   };
 };
+
+
+/* ==========================================================================
+   Extended Core Physio Library (+10 Everyday Clinic Pathologies = 20 Total)
+   ========================================================================== */
+window.PhysioApp.PATHOLOGIES.push(
+  {
+    id: 'insertional_achilles',
+    name: 'Insertional Achilles Tendinopathy',
+    shortName: 'Insertional Achilles',
+    category: 'tendinopathy',
+    region: 'Foot & Ankle',
+    supportsContinuum: true,
+    defaultStage: 'dysrepair',
+    baseWeeks: { symptomatic: 8, conservative: 10, remodeling: 10 },
+    capacityAtPainFree: 50,
+    relapseRiskLevel: 'Very High',
+    taglinePatient: 'Sore right on the back of the heel bone — heals well when you AVOID dropping the heel off a step!',
+    taglineClinician: 'Compression-sensitive enthesopathy at the calcaneus: flat-ground HSR outperforms eccentric heel drops (avoid dorsiflexion compression).',
+    analogyTitle: 'The Pinched Heel Cable Analogy',
+    analogyPatient:
+      'Where your Achilles attaches directly onto the heel bone, bending the ankle deeply pinches the tendon against the bone. Keeping exercises on flat ground (not off a step) lets the attachment heal cleanly.',
+    whyConservativeClinician:
+      'Insertional fibers experience combined tensile + compressive stress against the superior calcaneal tuberosity in dorsiflexion. Remodeling is slower than mid-portion Achilles; premature hills, stretching, or deep dorsiflexion triggers quick flares.',
+    phases: [
+      {
+        name: 'Phase 1: De-compress & Calm',
+        patientTitle: 'Taking Pressure Off the Heel Bone',
+        clinicianTitle: 'Compression Reduction (Heel Lift) & Flat Isometrics',
+        patientGoal: 'Ease heel-bone rubbing and morning pain using a small heel lift and flat-floor calf holds.',
+        clinicianGoal: 'Insert 10–15 mm heel lift initially; remove calf stretching and step-drop eccentrics; start flat-floor isometric heel raises.',
+        allowed: 'Flat-floor calf raises (never below neutral), cycling, heel lifts in shoes, soft-backed footwear.',
+        avoid: 'Calf stretches, eccentric drops off a step, stiff shoe heel counters, uphill running.',
+        criteria: 'Morning heel-bone stiffness < 15 mins; pain ≤ 2/10 during flat double-leg heel raises.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Walking Feels Fine — Build Flat-Ground Strength',
+        clinicianTitle: 'Asymptomatic Buffer: Heavy Slow Resistance on Flat Ground',
+        patientGoal: 'Daily walking feels good, but keep doing weighted flat-floor calf raises before adding hills or running.',
+        clinicianGoal: 'Progress weighted single-leg flat-floor HSR (gastroc + soleus) up to 1.2x BW; gradually wean heel lift as dorsiflexion tolerance returns.',
+        allowed: 'Weighted flat-floor single-leg heel raises, brisk flat walking, light flat walk-jog late in phase.',
+        avoid: 'Sudden steep hills, barefoot flat sandals, aggressive ankle-dorsiflexion stretches.',
+        criteria: '≥ 20–25 flat single-leg heel raises symmetrically; pain-free 20-min flat walk-jog.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Speed, Hills & Full Sport Return',
+        clinicianTitle: 'Graded Dorsiflexion, Plyometrics & Hill Reintroduction',
+        patientGoal: 'Gradually reintroduce springy running, hills, and sport while maintaining 2x/wk calf strength.',
+        clinicianGoal: 'Progress pogo hops -> single-leg hops -> tempo runs -> gradual hills with 48–72h recovery spacing.',
+        allowed: 'Full running, court/field sports, gradual hill exposure.',
+        avoid: 'Back-to-back hill sprint sessions.',
+        criteria: 'Symmetrical hop endurance; zero next-morning heel-bone flare.'
+      }
+    ],
+    clinicianPearls: [
+      'Classic beginner mistake: prescribing Alfredson eccentric heel drops off a step — that works for MID-PORTION Achilles, NOT Insertional!',
+      'A temporary 10–15 mm silicone heel lift in both shoes instantly reduces calcaneal compression during Phase 1.',
+      'Palpate carefully: tenderness right on the posterior calcaneus (< 2 cm from insertion) = Insertional.'
+    ],
+    redFlags: [
+      'Bilateral enthesitis in a young adult with morning low-back stiffness or psoriasis (screen for spondyloarthropathy).',
+      'Marked localized warmth, erythema, or fluctuant swelling (retrocalcaneal bursitis / infection).',
+      'Sudden pop with loss of plantarflexion power (rupture).'
+    ]
+  },
+  {
+    id: 'golfers_elbow',
+    name: 'Medial Epicondylalgia (Golfer’s Elbow)',
+    shortName: 'Golfer’s Elbow',
+    category: 'tendinopathy',
+    region: 'Elbow & Forearm',
+    supportsContinuum: true,
+    defaultStage: 'dysrepair',
+    baseWeeks: { symptomatic: 8, conservative: 8, remodeling: 8 },
+    capacityAtPainFree: 55,
+    relapseRiskLevel: 'High',
+    taglinePatient: 'Inner elbow grip ache settles first — heavy pulling, climbing, and golf swings take months to rebuild.',
+    taglineClinician: 'Flexor-pronator origin tendinopathy; always screen the ulnar nerve (cubital tunnel) alongside progressive wrist-flexion loading.',
+    analogyTitle: 'The Climbing Cable Analogy',
+    analogyPatient:
+      'Your inner forearm tendon acts like a heavy cable whenever you pull, carry, or swing a club. Even once opening doors stops hurting, heavy pulling or golf requires extra weeks of slow strengthening.',
+    whyConservativeClinician:
+      'Common flexor origin shares slow collagen turnover with lateral epicondylalgia. Premature return to heavy pull-ups, climbing, or high-volume golf swings causes rapid relapse.',
+    phases: [
+      {
+        name: 'Phase 1: Calm & Load-Manage',
+        patientTitle: 'Settling Inner Elbow Ache & Tweaking Grip',
+        clinicianTitle: 'Load Modification & Isometric Wrist Flexion/Pronation',
+        patientGoal: 'Calm inner elbow sharp twinges by easing heavy pulling and starting gentle forearm holds.',
+        clinicianGoal: 'Reduce provocative heavy finger flexion/pronation; initiate pain-free isometric wrist flexion & pronation + shoulder/scapular work.',
+        allowed: 'Neutral-grip carrying, gentle isometric wrist flexions, lower-body & core training.',
+        avoid: 'Heavy pull-ups/chin-ups, rock climbing crimps, full-power golf swings, aggressive stretching.',
+        criteria: 'Pain-free daily gripping; pain ≤ 3/10 on light wrist flexion isometrics.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Daily Life Feels Good — Rebuilding Pull Strength',
+        clinicianTitle: 'Asymptomatic Buffer: Slow Isotonic Flexor-Pronator HSR',
+        patientGoal: 'Everyday carrying feels fine, but keep building forearm endurance before returning to heavy gym pulls or 18 holes.',
+        clinicianGoal: 'Progress slow dumbbell wrist curls, pronation/supination hammer turns, and graded finger-flexor/grip loading.',
+        allowed: 'Slow weighted wrist flexion, controlled cable rows, light chipping/putting.',
+        avoid: 'Sudden 100-ball driving range sessions or max-effort pull-ups.',
+        criteria: 'Pain-free grip ≥ 85–90% of opposite side; handles progressive slow wrist curls comfortably.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Full Golf, Climbing & Heavy Gym Return',
+        clinicianTitle: 'High-Load Pulling & Sport-Specific Reintegration',
+        patientGoal: 'Gradually build back to full rounds of golf, climbing, or heavy pulling with 1–2x/wk forearm maintenance.',
+        clinicianGoal: 'Integrate compound pulling, graded swing/throw volume, and ongoing flexor-pronator maintenance.',
+        allowed: 'Full sport & gym training on structured volume ramp.',
+        avoid: 'Sudden spikes in driving range or climbing volume.',
+        criteria: 'Symmetrical pain-free grip; zero next-day medial epicondyle ache.'
+      }
+    ],
+    clinicianPearls: [
+      'Always ask about pinky/ring finger tingling — up to 20–40% of medial elbow cases have co-existing ulnar nerve irritation.',
+      'Train pronation (hammer turns) as well as wrist flexion — pronator teres is heavily involved.',
+      'Avoid steroid injections near the medial epicondyle due to proximity to the ulnar nerve and poor 1-year outcomes.'
+    ],
+    redFlags: [
+      'Numbness/tingling in the 4th and 5th fingers or intrinsic hand weakness (cubital tunnel / ulnar neuropathy).',
+      'Acute pop during throwing with medial instability (UCL tear).',
+      'Locked elbow or loss of passive extension.'
+    ]
+  },
+  {
+    id: 'proximal_hamstring',
+    name: 'Proximal Hamstring Tendinopathy (PHT)',
+    shortName: 'Proximal Hamstring',
+    category: 'tendinopathy',
+    region: 'Hip & Pelvis',
+    supportsContinuum: true,
+    defaultStage: 'dysrepair',
+    baseWeeks: { symptomatic: 10, conservative: 10, remodeling: 12 },
+    capacityAtPainFree: 50,
+    relapseRiskLevel: 'Very High',
+    taglinePatient: 'Deep sit-bone ache on hard chairs & hills — heals steadily once you stop deep hamstring stretching!',
+    taglineClinician: 'Classic compression-driven high-hamstring tendinopathy at the ischial tuberosity; avoid deep hip flexion early and load in neutral.',
+    analogyTitle: 'The Bent Corner Rope Analogy',
+    analogyPatient:
+      'Every time you sit on a hard chair or bend deeply to touch your toes, your upper hamstring tendon bends tightly around your sit-bone like a rope over a sharp ledge. Strengthening in straighter hip angles lets it rebuild smoothly.',
+    whyConservativeClinician:
+      'High hip flexion (>70–90°) compresses the proximal hamstring tendon against the ischial tuberosity. PHT is notoriously slow to remodel (4–9+ months); early stretching or hill sprinting causes immediate flares.',
+    phases: [
+      {
+        name: 'Phase 1: De-compress & Load in Neutral',
+        patientTitle: 'Calming Sit-Bone Ache & Straight-Hip Strength',
+        clinicianTitle: 'Sitting Modification & Low-Flexion Isometric Loading',
+        patientGoal: 'Ease buttock ache while sitting/driving and wake up the hamstring without deep bending.',
+        clinicianGoal: 'Use cushioned/tilted seating, stop passive hamstring stretching & yoga forward folds; start supine bridges and prone isometric leg curls.',
+        allowed: 'Flat walking, cushioned/standing desk breaks, supine bridges, prone hamstring curls.',
+        avoid: 'Toe-touch hamstring stretches, deep lunges, long drives without breaks, uphill running.',
+        criteria: 'Sitting 30+ mins comfortably; pain ≤ 3/10 on double-leg bridge.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Sitting Feels Better — Gradual Hip-Hinge Strengthening',
+        clinicianTitle: 'Asymptomatic Buffer: Heavy Slow Bridges -> Graded Hip Flexion',
+        patientGoal: 'Sitting and flat walking feel fine, but slowly build hip-hinge strength before sprinting or hills.',
+        clinicianGoal: 'Progress single-leg bridges, Nordic lowers, and gradually deeper Romanian deadlifts (RDLs) as 24h tolerance allows.',
+        allowed: 'Weighted single-leg bridges, partial-range -> full RDLs, easy flat jogging.',
+        avoid: 'Sudden steep hills, max-speed sprinting, deep ballistic stretching.',
+        criteria: 'Strong symmetrical single-leg bridge & RDL; zero next-day sit-bone flare after flat runs.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Hills, Speed & Full Sport Return',
+        clinicianTitle: 'High-Speed Running, Deep Flexion & Energy Storage',
+        patientGoal: 'Reintroduce faster running, hills, and full gym deadlifts/lunges with maintenance strength.',
+        clinicianGoal: 'Graded sprint & hill ramp every 72h, full-depth lunges/RDLs, ongoing 2x/wk posterior-chain HSR.',
+        allowed: 'Full running, hills, yoga/gym, competitive sport.',
+        avoid: 'Jumping back to intense yoga forward-folds without progressive tolerance.',
+        criteria: 'Full training & sitting tolerance with zero next-morning ischial stiffness.'
+      }
+    ],
+    clinicianPearls: [
+      'Biggest clinical win: tell the patient to STOP stretching their tight-feeling hamstring! That "tightness" is tendon irritability, and stretching compresses it.',
+      'PHT sits right on the ischial tuberosity — distinguish it from gluteal tendinopathy (lateral trochanter) and sciatic nerve referral (radiates below knee).',
+      'Expect a longer timeline than mid-belly hamstring strains: PHT commonly takes 4–8+ months for full hill/sprint capacity.'
+    ],
+    redFlags: [
+      'Acute trauma with severe bruising and palpable defect (proximal avulsion — urgent ortho review).',
+      'Pins/needles, numbness, or weakness radiating below the knee (lumbar/sciatic radiculopathy).',
+      'Unexplained night pain or history of malignancy.'
+    ]
+  },
+  {
+    id: 'de_quervain',
+    name: 'De Quervain’s Tenosynovitis (Thumb/Wrist)',
+    shortName: 'De Quervain’s Wrist',
+    category: 'tendinopathy',
+    region: 'Wrist & Hand',
+    supportsContinuum: true,
+    defaultStage: 'reactive',
+    baseWeeks: { symptomatic: 5, conservative: 6, remodeling: 6 },
+    capacityAtPainFree: 58,
+    relapseRiskLevel: 'High',
+    taglinePatient: 'Sharp thumb-side wrist pain when lifting a baby or mug — settles nicely with smart thumb tweaks & gradual loading.',
+    taglineClinician: '1st dorsal compartment (APL/EPB) tenosynovitis; short-term thumb spica splint + ergonomic scooping + graded loading beats rest alone.',
+    analogyTitle: 'The Tight Tunnel Analogy',
+    analogyPatient:
+      'Your thumb tendons glide through a snug little tunnel on the side of your wrist. When irritated, the tunnel swells slightly — keeping your wrist straight while lifting lets the swelling calm down before we strengthen it.',
+    whyConservativeClinician:
+      'Friction and compressive shear inside the 1st extensor retinaculum drive reactive tenosynovitis. Once sharp Finkelstein pain settles, progressive radial-deviation and thumb-abduction loading prevents relapse when resuming lifting.',
+    phases: [
+      {
+        name: 'Phase 1: Calm the Tunnel & Modify Lifting',
+        patientTitle: 'Soothing Thumb-Side Wrist Pain',
+        clinicianTitle: 'Relative Offloading (Thumb Spica) & Lifting Ergonomics',
+        patientGoal: 'Take sharp friction off the thumb tendons by lifting with palms up/scooped rather than thumb-up.',
+        clinicianGoal: 'Educate on neutral wrist lifting ("scooping" babies/objects), consider removable thumb spica splint for high-flare tasks, gentle pain-free glides.',
+        allowed: 'Neutral-wrist scooping, gentle pain-free thumb glides, light isometric thumb holds.',
+        avoid: 'Repetitive thumb texting/scrolling, wringing cloths, lifting heavy objects thumb-side up.',
+        criteria: 'Night/rest ache resolved; Finkelstein irritability markedly reduced.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Daily Tasks Feel Fine — Rebuilding Wrist & Thumb Strength',
+        clinicianTitle: 'Asymptomatic Buffer: Graded Radial Deviation & Thumb Loading',
+        patientGoal: 'Lifting feels comfortable again — keep building wrist and thumb endurance for a few more weeks so it stays gone.',
+        clinicianGoal: 'Wean splint; progress light dumbbell radial deviation, banded thumb extension/abduction, and graded gripping.',
+        allowed: 'Light band thumb work, slow wrist hammer-curls, gradual return to gym/racquet grip.',
+        avoid: 'Abruptly ditching ergonomic habits for marathon gardening or heavy kettlebells.',
+        criteria: 'Pain-free lifting & pouring; symmetrical thumb/wrist endurance.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Full Lifting, Childcare & Sport Return',
+        clinicianTitle: 'Full Functional & Sport Grip Resilience',
+        patientGoal: 'Return to unrestricted gym, racquet sports, or work tasks with confident wrist stability.',
+        clinicianGoal: 'Integrate compound gripping, sport-specific wrist loading, and simple load-management awareness.',
+        allowed: 'Full gym, sport, work, and childcare demands.',
+        avoid: 'Sudden repetitive thumb-overuse spikes without breaks.',
+        criteria: 'Negative Finkelstein test; zero next-day radial styloid tenderness.'
+      }
+    ],
+    clinicianPearls: [
+      'New parents ("mommy thumb") improve dramatically just by switching from L-shaped thumb lifting to palm-up "scooping" under the baby’s bottom.',
+      'Differentiate from CMC (thumb base) osteoarthritis: CMC OA sits more palmar/distal at the base of the thumb (positive grind test), whereas De Quervain’s sits over the radial styloid.',
+      'Finkelstein/Eichhoff tests are sensitive — always compare gently to the uninjured wrist!'
+    ],
+    redFlags: [
+      'Numbness/tingling over the back of the thumb/index webspace (Wartenberg’s / superficial radial nerve entrapment).',
+      'History of fall onto outstretched hand with snuffbox tenderness (rule out scaphoid fracture!).',
+      'Hot, red, swollen wrist with fever (septic tenosynovitis).'
+    ]
+  },
+  {
+    id: 'pfp',
+    name: 'Patellofemoral Pain (Runner’s Knee)',
+    shortName: 'Patellofemoral (PFP)',
+    category: 'acute',
+    region: 'Knee',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 6, conservative: 6, remodeling: 8 },
+    capacityAtPainFree: 60,
+    relapseRiskLevel: 'High',
+    taglinePatient: 'Achy front knee on stairs, squats, or sitting — hip & thigh strengthening builds lasting knee resilience.',
+    taglineClinician: 'Load-tolerance syndrome of the patellofemoral joint: combined hip + quadriceps strengthening is Grade A evidence; avoid "bone-on-bone" fear language.',
+    analogyTitle: 'The Envelope of Function Analogy',
+    analogyPatient:
+      'Think of your kneecap joint like a budget: stairs, hills, and running spend from it, while thigh and hip strengthening grow your budget bigger. Even when stairs stop aching, keep growing that budget for 6 more weeks!',
+    whyConservativeClinician:
+      'PFP flares when patellofemoral joint reaction forces exceed current tissue envelope of function. Combined hip abductor/extensor + quadriceps strengthening reduces pain in 6 weeks, but expanding running/stair capacity takes 12–20 weeks.',
+    phases: [
+      {
+        name: 'Phase 1: Calm the Joint & Build Base Strength',
+        patientTitle: 'Settling Front-Knee Ache & Waking Up Hips/Quads',
+        clinicianTitle: 'Load Management & Combined Hip + Low-Load Quad Activation',
+        patientGoal: 'Ease stair and sitting ache while starting comfortable hip and thigh strengthening.',
+        clinicianGoal: 'Temporarily trim provocative downhill/deep-squat volume; initiate hip abduction/external rotation + pain-guided quad loading (≤ 3/10); consider short-term taping/orthoses for analgesia.',
+        allowed: 'Flat walking, cycling (higher seat), glute bridges, clamshells, shallow mini-squats.',
+        avoid: 'Steep downhill running, deep weighted lunges if painful > 3/10, prolonged cramped sitting.',
+        criteria: 'Stairs and sitting comfortable; tolerating shallow squats with pain ≤ 2/10.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Stairs Feel Great — Expanding Your Knee’s Capacity',
+        clinicianTitle: 'Asymptomatic Buffer: Progressive Quad & Kinetic-Chain Loading',
+        patientGoal: 'Daily stairs are comfortable now — keep building heavier leg strength so running and hills stay pain-free.',
+        clinicianGoal: 'Progress split squats, step-downs, leg press, and knee extensions through deeper flexion angles + gradual cadence-cued running (+5–10% cadence reduces PFJ load!).',
+        allowed: 'Progressive squats/step-downs, heavier gym strength, flat run-walk intervals.',
+        avoid: 'Jumping straight back to steep trail descents or doubling weekly mileage.',
+        criteria: 'Controlled pain-free single-leg step-down; symmetrical quad & hip strength.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Hills, Longer Runs & Full Sport Return',
+        clinicianTitle: 'Impact, Downhill Exposure & Maintenance Strength',
+        patientGoal: 'Return to full running mileage, hiking descents, and gym workouts with 2x/wk leg strength.',
+        clinicianGoal: 'Graded downhill & plyometric exposure, full sport volume, ongoing hip/quad maintenance.',
+        allowed: 'Full running, hiking, squats, and sport.',
+        avoid: 'Stopping strength work completely once symptoms disappear.',
+        criteria: 'Full training & stairs tolerated with zero next-day anterior knee ache.'
+      }
+    ],
+    clinicianPearls: [
+      'A simple +5% to +10% running cadence cue (shorter, lighter steps) immediately reduces patellofemoral joint stress by ~15–20%!',
+      'Distinguish from Patellar Tendinopathy: PFP is diffuse/palm-sized around the patella and hates sitting ("movie sign"); Patellar Tendinopathy is 1-finger pinpoint at the inferior pole.',
+      'Reassure patients that painless knee clicking/crepitus ("rice krispies") is normal and NOT a sign of damage.'
+    ],
+    redFlags: [
+      'True mechanical locking or large acute joint effusion (meniscal/loose body).',
+      'Giving way after a twisting trauma (ACL/patellar dislocation).',
+      'Referred hip pain in adolescents (always screen hip ROM for SCFE!).'
+    ]
+  },
+  {
+    id: 'frozen_shoulder',
+    name: 'Frozen Shoulder (Adhesive Capsulitis)',
+    shortName: 'Frozen Shoulder',
+    category: 'chronic',
+    region: 'Shoulder',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 18, conservative: 24, remodeling: 20 },
+    capacityAtPainFree: 45,
+    relapseRiskLevel: 'Moderate',
+    taglinePatient: 'A slow, self-limiting 12–18+ month journey (Freezing → Frozen → Thawing) — gentle pacing beats aggressive forcing!',
+    taglineClinician: 'Capsular fibrosis causing severe loss of BOTH active & passive external rotation; respect irritability in Freezing phase, stretch gently once Frozen/Thawing.',
+    analogyTitle: 'The Shrunk Sleeve Analogy',
+    analogyPatient:
+      'Imagine your shoulder joint is wrapped in a fabric sleeve that temporarily inflames and shrinks tight. Trying to rip it open while it is angry only makes it hurt more — soothing it first, then gently stretching once pain calms, brings your movement back.',
+    whyConservativeClinician:
+      'Natural history spans 12–24 months across Freezing (pain-dominant), Frozen (stiffness-dominant), and Thawing (gradual ROM recovery). Aggressive passive stretching during the high-irritability Freezing phase worsens pain without speeding ROM.',
+    phases: [
+      {
+        name: 'Phase 1: Freezing (Pain-Dominant)',
+        patientTitle: 'Calming Deep Ache & Protecting Sleep',
+        clinicianTitle: 'Pain Modulation, Education & Irritability-Guided Motion',
+        patientGoal: 'Settle sharp, deep night-time shoulder pain and keep gentle, comfortable movement going.',
+        clinicianGoal: 'Educate on natural history; coordinate with GP on analgesia/intra-articular corticosteroid option if night pain is severe; gentle pendulums & pain-free assisted ROM only.',
+        allowed: 'Gentle pendulums, pillow support for sleep, comfortable assisted stretches within tolerance, walking/cardio.',
+        avoid: 'Aggressive forced stretching that triggers sharp hours-long throbbing.',
+        criteria: 'Night pain and sharp end-range zingers calming down (transition into Frozen stage).'
+      },
+      {
+        name: 'Phase 2: Frozen (Stiff — Stay Patient!)',
+        patientTitle: 'Pain Is Calmer — Gently Regaining Reach',
+        clinicianTitle: 'Capsular Mobility & Progressive Cuff/Scapular Strengthening',
+        patientGoal: 'Deep pain has eased, leaving stiffness — steady, gentle daily stretching and light strengthening unlock the joint.',
+        clinicianGoal: 'Introduce longer-duration gentle stretching (wand ER, towel behind back, wall slides) + isometric/band rotator cuff strength as irritability permits.',
+        allowed: 'Daily gentle stretching (hold 20–30s, mild stretch only), light band strengthening, daily arm use.',
+        avoid: 'Skipping consistency or expecting overnight ROM jumps.',
+        criteria: 'Measurable steady gains in external rotation & elevation; pain minimal.'
+      },
+      {
+        name: 'Phase 3: Thawing (Full Return)',
+        patientTitle: 'Reclaiming Overhead Reach & Strength',
+        clinicianTitle: 'End-Range Mobility & Full Overhead Conditioning',
+        patientGoal: 'Gradually regain full overhead reach, behind-the-back dressing, and confident lifting strength.',
+        clinicianGoal: 'Progress end-range stretching, overhead dumbbell/cable loading, and sport/work conditioning.',
+        allowed: 'Full gym, swimming, overhead work, and sport.',
+        avoid: 'Sudden heavy overhead spikes before full strength returns.',
+        criteria: 'Functional/symmetrical ROM and comfortable overhead strength.'
+      }
+    ],
+    clinicianPearls: [
+      'Diagnostic hallmark: >50% loss of PASSIVE external rotation with the elbow at the side (rules out Rotator Cuff Tendinopathy in 5 seconds!).',
+      'Strong association with diabetes and thyroid conditions — recovery may take slightly longer in diabetic patients.',
+      'Reassurance is huge medicine here: tell patients clearly that Frozen Shoulder DOES thaw and recover — knowing the timeline relieves massive anxiety.'
+    ],
+    redFlags: [
+      'History of major trauma/dislocation or seizure (rule out locked posterior shoulder dislocation with X-ray!).',
+      'X-ray needed if > 50yo with severe passive loss to rule out advanced glenohumeral OA or avascular necrosis.',
+      'Unexplained weight loss, fever, or history of cancer.'
+    ]
+  },
+  {
+    id: 'knee_oa',
+    name: 'Knee Osteoarthritis (Flare & Load Rehab)',
+    shortName: 'Knee Osteoarthritis',
+    category: 'chronic',
+    region: 'Knee',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 5, conservative: 7, remodeling: 12 },
+    capacityAtPainFree: 62,
+    relapseRiskLevel: 'Moderate',
+    taglinePatient: 'Motion is lotion! Flares settle in weeks — 12+ weeks of leg strength makes knees feel dramatically better.',
+    taglineClinician: 'Cartilage loves cyclical loading (GLA:D framework): structured neuromuscular & strength exercise outperforms rest and matches/beats many passive interventions.',
+    analogyTitle: 'The Sponge & Lotion Analogy',
+    analogyPatient:
+      'Joint cartilage acts like a sponge — gentle, regular movement squeezes fresh nutrients in and flushes stiffness out! Even after a sore flare settles, keeping your leg muscles strong acts like built-in shock absorbers for your knee.',
+    whyConservativeClinician:
+      'OA symptoms fluctuate in flares (2–6 wks) rather than following a linear decline. X-ray grade correlates poorly with pain; 12–24 weeks of progressive quad/hip neuromuscular loading (2–3x/wk) builds durable joint load tolerance.',
+    phases: [
+      {
+        name: 'Phase 1: Settle Flare & Keep Moving',
+        patientTitle: 'Calming Stiffness & Gentle Daily Motion',
+        clinicianTitle: 'Flare Calming, Cycling & Low-Irritability Quad/Hip Activation',
+        patientGoal: 'Calm joint swelling/ache and keep the knee moving smoothly without aggravating it.',
+        clinicianGoal: 'Reassure against "wear and tear" myths; use stationary cycling, pool walking, sit-to-stands, and gentle quad/glute strengthening (24h pain ≤ 4/10).',
+        allowed: 'Stationary cycling, flat walking (paced), sit-to-stands, pool exercise, glute bridges.',
+        avoid: 'Complete bed rest, sudden long hilly hikes during an active flare.',
+        criteria: 'Morning stiffness < 30 mins; flare swelling settled; comfortable daily walking.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Knee Feels Calmer — Building Your Shock Absorbers',
+        clinicianTitle: 'Asymptomatic Buffer: GLA:D Neuromuscular & Strength Block',
+        patientGoal: 'The flare has calmed down — now complete a solid 6–8 week strengthening block so flares happen far less often.',
+        clinicianGoal: 'Progress leg press, step-ups, terminal knee extensions, hip abductors, and balance 2–3x/wk for ≥ 12 weeks total.',
+        allowed: 'Gym leg strengthening, progressive walking distance, gentle stairs/hills.',
+        avoid: 'Quitting exercises the moment the flare settles.',
+        criteria: 'Improved 30-second chair stand test; confident stairs & 30–45 min walks.'
+      },
+      {
+        name: 'Phase 3: Long-Term Resilience',
+        patientTitle: 'Active Lifestyle & Flare-Up Mastery',
+        clinicianTitle: 'Ongoing Maintenance Strength & Self-Management',
+        patientGoal: 'Enjoy hiking, cycling, travel, or golf while keeping 2 weekly strength sessions as knee insurance.',
+        clinicianGoal: 'Transition to sustainable 2x/wk strength + aerobic habit with an empowering flare-up action plan.',
+        allowed: 'Full desired lifestyle activities with smart pacing.',
+        avoid: 'Long stretches of total inactivity followed by sudden extreme exertion.',
+        criteria: 'High confidence, strong leg endurance, independent flare management.'
+      }
+    ],
+    clinicianPearls: [
+      'Avoid saying "bone on bone" or "worn out" — evidence shows catastrophic imaging language increases pain and drives unnecessary fear of movement.',
+      'Reassure patients that mild discomfort during exercise (up to 4–5/10) that settles within 24 hours does NOT damage cartilage.',
+      'Track objective function with the 30-Second Chair Stand Test and 40m Fast-Paced Walk Test.'
+    ],
+    redFlags: [
+      'Hot, acutely swollen, red knee with fever (rule out septic arthritis / gout immediately).',
+      'True mechanical locking (inability to straighten knee).',
+      'Severe unremitting night pain or calf swelling/warmth (DVT).'
+    ]
+  },
+  {
+    id: 'calf_strain',
+    name: 'Calf Muscle Strain (Gastroc / Soleus Gr II)',
+    shortName: 'Calf Strain (Gr II)',
+    category: 'acute',
+    region: 'Foot & Ankle',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 2.5, conservative: 3.5, remodeling: 3 },
+    capacityAtPainFree: 58,
+    relapseRiskLevel: 'Very High',
+    taglinePatient: 'Walking feels normal fast (2–3 wks), but sprinting & push-off power need 6–9 weeks to avoid re-tearing.',
+    taglineClinician: 'Differentiate sudden medial gastroc ("tennis leg") vs insidious soleus strain; bent-knee soleus loading is essential before running.',
+    analogyTitle: 'The Car Tire Patch Analogy',
+    analogyPatient:
+      'A patched calf muscle handles slow cruising (walking) within 2 weeks, but highway speeds (running and pushing off hard) put 6–8x your bodyweight through it — rushing back too soon causes instant re-pulls.',
+    whyConservativeClinician:
+      'Calf re-injury rates are high (~20–30%), especially in athletes > 35yo or when soleus endurance is neglected. Both straight-knee (gastroc) and bent-knee (soleus) strength plus plyometrics must be cleared.',
+    phases: [
+      {
+        name: 'Phase 1: Protect & Restore Smooth Gait',
+        patientTitle: 'Settling the Pull & Walking Without a Limp',
+        clinicianTitle: 'Early Protected Loading, Heel Lift & Isometric Activation',
+        patientGoal: 'Walk smoothly without limping and start gentle calf contractions to align healing muscle fibers.',
+        clinicianGoal: 'Temporary heel lift if limping; early pain-guided isometric plantarflexion (straight & bent knee), gentle ankle ROM, stationary bike.',
+        allowed: 'Heel-lifted walking, gentle ankle pumps, light isometric calf holds, cycling.',
+        avoid: 'Aggressive calf stretching in week 1, hopping, testing a sprint.',
+        criteria: 'Pain-free normal walking without heel lift; comfortable double-leg heel raises.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Walking Feels 100% — Building Push-Off Strength',
+        clinicianTitle: 'Asymptomatic Buffer: Straight & Bent-Knee Heavy Calf Loading',
+        patientGoal: 'You feel totally fine walking around — hold off on full running while we rebuild single-leg calf power!',
+        clinicianGoal: 'Build single-leg standing (gastroc) & seated (soleus) calf strength + endurance; initiate straight-line walk-jog late in phase.',
+        allowed: 'Single-leg standing & seated calf raises, brisk walking, light straight-line jog-walk.',
+        avoid: 'Explosive court sprints, back-to-back running days.',
+        criteria: '≥ 25 single-leg heel raises (LSI ≥ 90%) + strong seated soleus strength + pain-free 15-min jog.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Sprinting, Hopping & Full Sport Return',
+        clinicianTitle: 'Plyometrics, Acceleration & Sport Clearance',
+        patientGoal: 'Reintroduce springy hopping, fast push-offs, and full court/field speed safely.',
+        clinicianGoal: 'Pogo hops -> single-leg hops -> progressive acceleration sprints -> full sport; keep 2x/wk calf strength.',
+        allowed: 'Full running, tennis/soccer/basketball, sprinting.',
+        avoid: 'Returning to explosive match play without clearing single-leg hopping.',
+        criteria: 'LSI ≥ 90% on single-leg hop tests; pain-free 95% sprint accelerations.'
+      }
+    ],
+    clinicianPearls: [
+      'Sudden sharp "kicked in the calf" feeling = usually Medial Gastrocnemius; gradual deep lower-calf tightness that keeps tightening = usually Soleus!',
+      'NEVER forget seated (bent-knee) calf strengthening: the soleus is the #1 workhorse of distance running.',
+      'Always screen for DVT (calf warmth, diffuse swelling, recent travel/immobility) if mechanism of injury is vague.'
+    ],
+    redFlags: [
+      'Unexplained calf swelling, warmth, redness, or pitting edema without clear sports tear (RULE OUT DVT immediately!).',
+      'Positive Thompson squeeze test or palpable gap above heel (Achilles rupture).',
+      'Severe tightness with numbness/tingling in foot (compartment syndrome).'
+    ]
+  },
+  {
+    id: 'shin_splints',
+    name: 'Medial Tibial Stress Syndrome (Shin Splints)',
+    shortName: 'Shin Splints (MTSS)',
+    category: 'acute',
+    region: 'Foot & Ankle',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 4, conservative: 6, remodeling: 6 },
+    capacityAtPainFree: 52,
+    relapseRiskLevel: 'Very High',
+    taglinePatient: 'Shin ache settles in a few weeks — stay conservative so it doesn’t turn into a bone stress fracture!',
+    taglineClinician: 'Bone-stress continuum (MTSS -> tibial stress fracture): diffuse >5 cm posteromedial border tenderness; bone remodeling lags weeks behind pain relief.',
+    analogyTitle: 'The Bone Scaffolding Analogy',
+    analogyPatient:
+      'When your shin bone gets overloaded from a jump in running, it enters a temporary "remodeling" phase where it clears old bone before laying down stronger new bone. Rushing back to high mileage the week pain fades risks turning a mild shin ache into a full stress fracture.',
+    whyConservativeClinician:
+      'Bone resorption precedes new osteoblastic formation by 3–6+ weeks. Jumping back to full running volume as soon as walking/hopping feels comfortable is the classic pathway from MTSS to a tibial stress fracture.',
+    phases: [
+      {
+        name: 'Phase 1: Calm Bone Stress & Cross-Train',
+        patientTitle: 'Letting the Shin Calm Down While Staying Fit',
+        clinicianTitle: 'Impact Deloading, Cross-Training & Calf/Soleus Base',
+        patientGoal: 'Ease inner-shin tenderness by pausing impact running while keeping fitness high on bike/pool.',
+        clinicianGoal: 'Deload running impact until pain-free daily walking & hop test; maintain cardio (cycling/swimming/elliptical) and start soleus/gastroc + hip strengthening.',
+        allowed: 'Cycling, swimming, elliptical, upper-body/core gym, seated & standing calf raises.',
+        avoid: 'Pushing through shin pain while running, hard-surface plyometrics.',
+        criteria: 'Zero pain with daily walking and 10 pain-free single-leg hops on the spot.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Walking & Hopping Feel Fine — Gradual Return to Run',
+        clinicianTitle: 'Asymptomatic Buffer: Walk-Jog Progression & Bone Loading',
+        patientGoal: 'Your shin feels fine now — ease back with alternate-day walk-jog intervals so the bone hardens properly.',
+        clinicianGoal: 'Start every-second-day walk-jog progression (respecting 48h bone adaptation window); consider +5–10% cadence cue and heavy soleus strengthening.',
+        allowed: 'Alternate-day walk-jog intervals, heavy calf/hip strength, cushioned running shoes.',
+        avoid: 'Back-to-back running days, sudden weekly mileage spikes (>10%), racing too early.',
+        criteria: '20–30 min continuous pain-free run on alternate days with zero next-morning shin tenderness.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Full Mileage, Speed & Race Prep',
+        clinicianTitle: 'Full Volume Build & Stress-Fracture Prevention',
+        patientGoal: 'Build smoothly back to full running mileage and speed while fueling well and keeping calf strength.',
+        clinicianGoal: 'Gradual volume/intensity build (never increase both in same week), screen RED-S/energy availability, maintain 2x/wk calf/soleus strength.',
+        allowed: 'Full running volume, tempo runs, full sport.',
+        avoid: 'Under-fueling, worn-out shoes, or sudden track-spike workouts.',
+        criteria: 'Full target mileage tolerated with zero posteromedial tibial tenderness.'
+      }
+    ],
+    clinicianPearls: [
+      'Palpation rule: Diffuse tenderness > 5 cm along the posteromedial tibial border = MTSS; Focal pinpoint tenderness (< 2–3 cm) + pain on single-leg hop + night ache = suspect Tibial Stress Fracture!',
+      'Always screen for RED-S (Relative Energy Deficiency in Sport — low energy intake, menstrual changes, poor sleep) in recurrent bone stress injuries.',
+      'Heavy soleus strengthening acts as a key shock absorber that reduces tibial bending forces during running.'
+    ],
+    redFlags: [
+      'Focal pinpoint bony tenderness (< 2–3 cm), pain with normal walking, or night pain (rule out Tibial Stress Fracture — MRI/medical review).',
+      'Anterior tibial cortex pain ("dreaded black line" — high-risk stress fracture!).',
+      'Tight bursting shin pressure with foot numbness during running (chronic exertional compartment syndrome).'
+    ]
+  },
+  {
+    id: 'cervical_radic',
+    name: 'Cervical Radiculopathy / Acute Neck Flare',
+    shortName: 'Neck / Cervical Nerve',
+    category: 'neural',
+    region: 'Cervical Spine',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 6, conservative: 6, remodeling: 8 },
+    capacityAtPainFree: 58,
+    relapseRiskLevel: 'Moderate',
+    taglinePatient: 'Sharp neck/shoulder-blade/arm pain usually settles well in 6–12 weeks — neck & upper-back strength keeps it away.',
+    taglineClinician: 'Favorable natural history (~80–90% improve conservatively); prioritize arm-symptom centralization, thoracic mobility, and deep neck flexor/scapular endurance.',
+    analogyTitle: 'The Irritated Phone Cable Analogy',
+    analogyPatient:
+      'A pinched neck nerve is like a temporarily irritated phone cable sending tingles or aches down toward your shoulder blade or arm. Good news: most settle naturally without surgery — gentle movement and upper-back strength give the nerve space and long-term support.',
+    whyConservativeClinician:
+      'Acute chemical inflammation around the cervical nerve root (C5–C7 most common) resolves faster than deep neck flexor endurance and sustained desk/overhead load tolerance. Monitor neurological signs (myotomes/reflexes) closely.',
+    phases: [
+      {
+        name: 'Phase 1: Calm the Nerve & Ease Arm Symptoms',
+        patientTitle: 'Settling Neck & Arm Pain',
+        clinicianTitle: 'Neural Calming, Unloading Positions & Gentle Mobility',
+        patientGoal: 'Ease sharp shoulder-blade/arm zingers with relief positions, supportive pillow setup, and gentle motion.',
+        clinicianGoal: 'Find unloading positions (resting hand on head / Bakody sign, gentle cervical retraction), thoracic extension, gentle nerve sliders (not tensioners!), and reassurance.',
+        allowed: 'Short frequent walks, ergonomic screen height, gentle chin-tucks, gentle thoracic mobility.',
+        avoid: 'Prolonged looking down at phone/laptop, aggressive neck cracking/stretching into arm pain.',
+        criteria: 'Arm symptoms centralizing up toward neck/shoulder blade; sleeping comfortably.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Arm Pain Settled — Rebuilding Neck & Upper-Back Strength',
+        clinicianTitle: 'Asymptomatic Buffer: Deep Neck Flexor & Scapular Endurance',
+        patientGoal: 'Sharp pain has calmed down — now build deep neck and shoulder-blade strength so long workdays stay comfortable.',
+        clinicianGoal: 'Progress deep neck flexor endurance, scapular retraction/upward rotation, rows, and graded desk/driving tolerance.',
+        allowed: 'Banded rows, face pulls, deep neck flexor holds, progressive gym training.',
+        avoid: 'Jumping straight back to heavy shrugs, overhead presses, or 8-hour hunched laptop marathons.',
+        criteria: 'Full comfortable cervical rotation; strong scapular & neck endurance.'
+      },
+      {
+        name: 'Phase 3: Remodeling & Return to Peak Load',
+        patientTitle: 'Confident Gym, Desk & Sport Return',
+        clinicianTitle: 'Full Functional Loading & Posture-Variety Habits',
+        patientGoal: 'Return to full gym lifting, swimming, or workdays with simple movement-break habits.',
+        clinicianGoal: 'Integrate overhead & compound gym loading, sport-specific neck control, and empowering flare-up self-care.',
+        allowed: 'Full gym, sport, driving, and work.',
+        avoid: 'Static unchanging postures for hours without movement breaks.',
+        criteria: 'Full work/sport load tolerated with zero radicular return.'
+      }
+    ],
+    clinicianPearls: [
+      'Wainner’s Clinical Prediction Rule for Cervical Radiculopathy: Spurling’s test, ULNT1, Cervical Distraction (relief!), and < 60° ipsilateral cervical rotation.',
+      'Always test myotomes (C5 deltoid, C6 biceps/wrist ext, C7 triceps) and reflexes at baseline so you can track whether strength is improving or worsening.',
+      'Thoracic spine mobility + scapular strengthening often relieve massive load from an irritable lower cervical spine.'
+    ],
+    redFlags: [
+      'Cervical Myelopathy signs (URGENT): clumsy hands (dropping mugs/buttons), gait unsteadiness, bilateral hand numbness, or hyperreflexia/Babinski.',
+      'Progressive worsening arm/hand motor weakness.',
+      '5Ds & 3Ns (dizziness, diplopia, dysarthria, dysphagia, drop attacks, nausea, nystagmus, facial numbness) or major trauma.'
+    ]
+  }
+);
+
+
+/* ==========================================================================
+   Neural, Chronic & Vascular (Physio Scope of Practice) — 24 Total Pathologies
+   ========================================================================== */
+window.PhysioApp.PATHOLOGIES.push(
+  {
+    id: 'carpal_tunnel',
+    name: 'Carpal Tunnel Syndrome (Median Nerve)',
+    shortName: 'Carpal Tunnel (Neural)',
+    category: 'neural',
+    region: 'Wrist & Hand',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 6, conservative: 6, remodeling: 8 },
+    capacityAtPainFree: 60,
+    relapseRiskLevel: 'Moderate-High',
+    taglinePatient: 'Night-time thumb/index/middle finger tingling settles first — wrist nerve resilience takes a few more weeks.',
+    taglineClinician: 'Median nerve compression in the carpal tunnel: neutral night splinting + tendon/nerve glides + ergonomic load modification are first-line for mild-moderate CTS.',
+    analogyTitle: 'The Crowded Subway Tunnel Analogy',
+    analogyPatient:
+      'Your median nerve shares a narrow wrist tunnel with nine finger tendons. Sleeping with your wrist curled bends the tunnel and squeezes the nerve — keeping your wrist straight at night gives the nerve breathing room to calm down.',
+    whyConservativeClinician:
+      'Nocturnal neutral wrist splinting relieves intraneural edema and paresthesia within 4–6 weeks, but returning immediately to prolonged vibrating tools or sustained wrist flexion without ergonomic & tendon-gliding habits invites relapse.',
+    phases: [
+      {
+        name: 'Phase 1: Unload the Tunnel & Calm Night Tingling',
+        patientTitle: 'Stopping Night-Time Hand Numbness',
+        clinicianTitle: 'Neutral Night Splinting & Gentle Tendon/Nerve Glides',
+        patientGoal: 'Keep your wrist straight overnight so you sleep through without waking to shake out your hand.',
+        clinicianGoal: 'Fit neutral (0°) nocturnal wrist splint; educate on avoiding sustained wrist flexion/gripping; start gentle pain-free median nerve sliders & tendon glides.',
+        allowed: 'Neutral night splint, gentle finger tendon glides, ergonomic keyboard/mouse setup.',
+        avoid: 'Sleeping with wrists curled under chin, prolonged tight gripping or vibrating power tools.',
+        criteria: 'Sleeping through the night without waking to shake hand; daytime tingling markedly reduced.'
+      },
+      {
+        name: 'Phase 2: Asymptomatic — Stay Conservative!',
+        patientTitle: 'Hands Feel Clear — Keep Good Wrist Habits',
+        clinicianTitle: 'Asymptomatic Buffer: Ergonomic Endurance & Graded Gripping',
+        patientGoal: 'Tingling has settled — keep wearing your night splint a few more weeks while gradually building typing and gripping stamina.',
+        clinicianGoal: 'Continue night splinting 4–6 more weeks; progress gentle forearm/grip endurance and structured micro-breaks during repetitive hand work.',
+        allowed: 'Graded return to desk work, cycling (padded gloves), light gym gripping.',
+        avoid: 'Abruptly stopping night splinting the very first week symptoms vanish.',
+        criteria: 'Negative/minimal Phalen’s provocation; full workday tolerated with zero numbness.'
+      },
+      {
+        name: 'Phase 3: Long-Term Nerve Resilience',
+        patientTitle: 'Full Work, Gym & Everyday Confidence',
+        clinicianTitle: 'Sustained Load Tolerance & Flare Prevention',
+        patientGoal: 'Return to unrestricted work and hobbies while keeping neutral wrist habits.',
+        clinicianGoal: 'Wean splint gradually; maintain ergonomic pacing and monitor for any sensory/thenar changes.',
+        allowed: 'Full work, gym, cycling, and hobbies.',
+        avoid: 'Ignoring returning night numbness (early splinting stops progression).',
+        criteria: 'Sustained symptom-free function and intact thumb/grip strength.'
+      }
+    ],
+    clinicianPearls: [
+      'Classic sensory map: palmar thumb, index, middle, and radial half of ring finger (spares the pinky — pinky tingling = Ulnar Nerve!).',
+      'Always check thenar eminence (base of thumb) bulk and thumb abduction strength — constant numbness or thenar wasting warrants prompt surgical/nerve-conduction referral.',
+      'Use gentle nerve SLIDERS, never aggressive nerve tensioners, in irritable carpal tunnel.'
+    ],
+    redFlags: [
+      'Visible wasting (atrophy) of the thumb pad (thenar eminence) or progressive thumb weakness (prompt surgical review).',
+      'Constant unremitting numbness (loss of 2-point discrimination).',
+      'Bilateral hand clumsiness + gait unsteadiness (screen cervical myelopathy!).'
+    ]
+  },
+  {
+    id: 'chronic_lbp',
+    name: 'Persistent / Chronic Low Back Pain (Nociplastic)',
+    shortName: 'Chronic Low Back Pain',
+    category: 'chronic',
+    region: 'Lumbar Spine',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 8, conservative: 10, remodeling: 12 },
+    capacityAtPainFree: 64,
+    relapseRiskLevel: 'Moderate',
+    taglinePatient: 'Persistent pain is like an over-protective alarm system — steady, graded movement retrains your back to feel safe and strong.',
+    taglineClinician: 'Biopsychosocial / nociplastic persistent pain: pain ≠ tissue damage. Graded exposure, Cognitive Functional Therapy (CFT) principles, sleep/stress pacing, and strength rebuild confidence.',
+    analogyTitle: 'The Sensitive Car Alarm Analogy',
+    analogyPatient:
+      'When back pain sticks around for months, your body’s protective alarm system turns up its sensitivity — like a car alarm going off when a leaf lands on the hood. Safe, gradual movement and strengthening gently turn that alarm volume back down.',
+    whyConservativeClinician:
+      'In persistent LBP (> 3–6 mos), central sensitization and fear-avoidance dominate over structural pathology. Pacing (avoiding boom-bust cycles) and graded exposure to feared movements (bending, lifting) over 12–24+ weeks drive durable functional gains.',
+    phases: [
+      {
+        name: 'Phase 1: Turn Down the Alarm & Pace',
+        patientTitle: 'Understanding Pain & Finding Your Safe Baseline',
+        clinicianTitle: 'Pain Neuroscience Education, Pacing & Feared-Movement Baseline',
+        patientGoal: 'Break the boom-bust cycle by doing small, enjoyable daily movement that feels safe and repeatable.',
+        clinicianGoal: 'Validate pain experience; de-threaten MRI findings ("age-normal changes"); establish a flare-safe daily walking/movement baseline and address sleep/stress.',
+        allowed: 'Daily paced walking, gentle relaxed breathing + pelvic/lumbar mobility, enjoyable low-stress activity.',
+        avoid: 'Pushing until exhausted on "good days" then crashing for 3 days (boom-bust trap).',
+        criteria: 'Consistent daily movement routine; reduced fear of gentle bending; steadier weekly flare pattern.'
+      },
+      {
+        name: 'Phase 2: Rebuilding Trust — Stay Steady!',
+        patientTitle: 'Moving Easier — Gradually Re-Training Bending & Lifting',
+        clinicianTitle: 'Graded Exposure & Progressive Trunk/Lower-Body Strength',
+        patientGoal: 'Daily life feels steadier — now gently practice bending, carrying, and strengthening without bracing stiffly.',
+        clinicianGoal: 'Graded exposure to relaxed flexion, hip hinging, carrying, and progressive gym strength (2–3x/wk) while keeping a calm, relaxed breathing pattern.',
+        allowed: 'Relaxed bending practice, goblet squats, light deadlifts, suitcase carries, swimming/cycling.',
+        avoid: 'Treating a brief 24-hour flare as "re-injury" (normalize minor fluctuations).',
+        criteria: 'Comfortable relaxed forward bending; measurable strength & walking gains; lower fear-avoidance.'
+      },
+      {
+        name: 'Phase 3: Long-Term Confidence & Autonomy',
+        patientTitle: 'Living Fully Without Back Fear',
+        clinicianTitle: 'Full Functional Participation & Self-Management Mastery',
+        patientGoal: 'Return to work, travel, gardening, and gym with full trust in your spine and a calm flare-up toolkit.',
+        clinicianGoal: 'Support patient autonomy, meaningful life goals, ongoing enjoyable exercise, and resilient flare-up planning.',
+        allowed: 'All valued life, work, and sport activities.',
+        avoid: 'Returning to rigid bracing or avoiding normal spinal movement.',
+        criteria: 'High self-efficacy and independent management of occasional transient stiffness.'
+      }
+    ],
+    clinicianPearls: [
+      'Normalize MRI findings: disc bulges and degeneration appear in >50% of pain-free 40-year-olds and >80% of pain-free 60-year-olds!',
+      'Watch for "protective guarding" (holding breath, rigid trunk bracing during simple bending) — coaching relaxed breathing + relaxed movement often cuts pain immediately.',
+      'Focus goals on valued FUNCTION (playing with kids, walking 45 mins, sleeping well) rather than chasing a 0/10 pain score.'
+    ],
+    redFlags: [
+      'Cauda Equina signs (saddle numbness, bladder/bowel changes, bilateral leg weakness) — EMERGENCY.',
+      'History of cancer, unexplained weight loss, fever/night sweats, or major trauma/osteoporosis.',
+      'Progressive neurological deficit (worsening foot drop or myotomal weakness).'
+    ]
+  },
+  {
+    id: 'pad_claudication',
+    name: 'Peripheral Artery Disease (PAD · Claudication)',
+    shortName: 'PAD / Claudication (Vasc)',
+    category: 'vascular',
+    region: 'Foot & Ankle',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 8, conservative: 8, remodeling: 12 },
+    capacityAtPainFree: 65,
+    relapseRiskLevel: 'Moderate',
+    taglinePatient: 'Calf cramping on walks that eases in 2–5 mins of rest — supervised walking literally grows new blood vessels!',
+    taglineClinician: 'Grade A physio scope: Supervised Exercise Therapy (SET) walking to moderate claudication pain (3–4/5) + rest intervals builds collateral vessels & doubles walking distance over 12–24 wks.',
+    analogyTitle: 'The Side-Street Bypass Analogy',
+    analogyPatient:
+      'When a main leg artery narrows, walking makes your calf muscles crave extra oxygen. Regular interval walking sends a signal to your body to open up tiny natural "side-street" bypass vessels — doubling how far you can walk without surgery!',
+    whyConservativeClinician:
+      'Supervised interval walking (30–45 mins, 3x/wk for ≥ 12 weeks) stimulates arteriogenesis, endothelial function, and muscle oxidative capacity. Unlike tendon rehab, walking INTO moderate claudication discomfort (then resting until it clears) is the exact stimulus needed.',
+    phases: [
+      {
+        name: 'Phase 1: Baseline & Supervised Interval Walking',
+        patientTitle: 'Starting Walk-Rest Intervals Safely',
+        clinicianTitle: 'Medical Clearance, Foot Check & Walk-to-Moderate-Claudication Intervals',
+        patientGoal: 'Walk until calf cramping reaches moderate discomfort, pause 2–5 mins until it completely clears, then repeat!',
+        clinicianGoal: 'Confirm GP/vascular diagnosis (ABI < 0.90) & skin/foot check; start 3x/wk interval walking (30 mins total including rest breaks) + gentle calf/leg strength.',
+        allowed: 'Interval walking (walk to 3–4/5 cramp -> rest until 0/5 -> repeat), cycling, foot hygiene checks.',
+        avoid: 'Walking barefoot (risk of foot ulcers), smoking (dramatically blocks collateral vessel growth).',
+        criteria: 'Completing 30 mins of interval walking 3x/wk safely with intact foot skin.'
+      },
+      {
+        name: 'Phase 2: Building Collateral Circulation (Wks 8–16)',
+        patientTitle: 'Walking Further Before Cramping Starts',
+        clinicianTitle: 'Progressive Volume & Grade (45–50 min SET Block)',
+        patientGoal: 'Notice you can walk further before cramping kicks in — keep your 3x/wk walking routine steady to lock in new circulation!',
+        clinicianGoal: 'Progress session duration toward 45–50 mins and gently increase walking speed/incline so moderate claudication still occurs around 5–8 mins.',
+        allowed: 'Longer interval walks, brisk pacing, progressive lower-body resistance training 2x/wk.',
+        avoid: 'Stopping walking once daily errands feel easier — collateral gains fade if you stop!',
+        criteria: '50–100%+ increase in pain-free & maximal walking distance (6-Minute Walk Test).'
+      },
+      {
+        name: 'Phase 3: Long-Term Vascular Fitness',
+        patientTitle: 'Active Daily Walking & Lifelong Circulation',
+        clinicianTitle: 'Home Maintenance Walking & Cardiovascular Risk Support',
+        patientGoal: 'Enjoy longer walks, travel, and active daily life by keeping 3–4 weekly brisk walks as your permanent habit.',
+        clinicianGoal: 'Transition to sustainable independent walking + strength program with periodic GP/podiatry foot checks.',
+        allowed: 'Brisk walking, cycling, hiking, gym strength.',
+        avoid: 'Ignoring new foot sores, rest pain at night, or sudden cold/pale toes.',
+        criteria: 'Sustained functional walking independence and healthy foot skin.'
+      }
+    ],
+    clinicianPearls: [
+      'Key clinical distinction: Vascular Claudication (PAD) eases within 2–5 minutes of simply STANDING STILL; Neurogenic Claudication (Lumbar Spinal Stenosis) requires SITTING or leaning forward (shopping-cart sign) to ease!',
+      'Always inspect the feet & shoes in PAD patients (especially if diabetic) — small blisters can turn into non-healing arterial ulcers.',
+      'Supervised walking therapy has Grade A evidence matching or rivaling endovascular stenting for intermittent claudication — huge physio win!'
+    ],
+    redFlags: [
+      'Critical Limb Ischemia (URGENT VASCULAR REFERRAL): rest pain in the foot/toes at night (relieved only by dangling leg over bed), non-healing foot ulcers, or gangrene.',
+      'Acute Limb Ischemia (EMERGENCY — 6 Ps): sudden severe Pain, Pallor, Pulselessness, Paresthesia, Paralysis, Poikilothermia (cold limb).',
+      'Chest pain, severe shortness of breath, or dizziness during walking (cardiac screen).'
+    ]
+  },
+  {
+    id: 'venous_insufficiency',
+    name: 'Chronic Venous Insufficiency / Post-DVT Rehab',
+    shortName: 'Venous / Calf-Pump (Vasc)',
+    category: 'vascular',
+    region: 'Foot & Ankle',
+    supportsContinuum: false,
+    defaultStage: null,
+    baseWeeks: { symptomatic: 4, conservative: 8, remodeling: 8 },
+    capacityAtPainFree: 65,
+    relapseRiskLevel: 'Moderate',
+    taglinePatient: 'Heavy, aching, swollen lower legs by evening — your calf muscle is your "second heart" that pumps fluid back up!',
+    taglineClinician: 'Physio scope (post-medical clearance): structured calf-muscle pump strengthening, ankle ROM, walking, and compression-guided pacing reduce edema & prevent Post-Thrombotic Syndrome.',
+    analogyTitle: 'The Second Heart Analogy',
+    analogyPatient:
+      'Your calf muscles act like a "second heart" — every time you walk or lift your heels, they squeeze leg veins and pump pooled fluid back up toward your chest. Building calf endurance + ankle mobility keeps heaviness and swelling away.',
+    whyConservativeClinician:
+      'Impaired calf-muscle pump function and stiff ankle dorsiflexion worsen venous stasis and post-thrombotic symptoms. Once acute DVT is medically anticoagulated/cleared, graduated walking and calf-pump resistance over 12–20 weeks significantly improve venous ejection fraction.',
+    phases: [
+      {
+        name: 'Phase 1: Activate the Calf Pump & Control Swelling',
+        patientTitle: 'Easing Leg Heaviness & Getting Fluid Moving',
+        clinicianTitle: 'Medical Clearance, Ankle Mobility & Calf-Pump Activation',
+        patientGoal: 'Ease evening ankle swelling and heavy legs with frequent ankle pumps, short walks, and leg elevation breaks.',
+        clinicianGoal: 'Confirm anticoagulation/medical clearance (if post-DVT) & compression stocking fit; start frequent ankle pumps, seated heel raises, diaphragmatic breathing, and short flat walks.',
+        allowed: 'Frequent ankle pumps, short walks (10–15 mins), leg elevation breaks, prescribed compression stockings.',
+        avoid: 'Standing or sitting motionless for hours without pumping ankles; vigorous deep-tissue calf massage over a recent DVT.',
+        criteria: 'Reduced evening heaviness/edema; tolerating 20-min comfortable walking.'
+      },
+      {
+        name: 'Phase 2: Strengthen the Calf Pump (Wks 4–12)',
+        patientTitle: 'Legs Feel Lighter — Building Calf Endurance',
+        clinicianTitle: 'Progressive Calf-Muscle Pump & Aerobic Conditioning',
+        patientGoal: 'Legs feel noticeably lighter — keep building standing/seated calf strength and brisk walking so swelling stays controlled.',
+        clinicianGoal: 'Progress standing & seated heel raises (3×15–20), ankle dorsiflexion mobility, stationary cycling, and 30–40 min brisk walks.',
+        allowed: 'Heel raises, cycling, swimming (water pressure naturally helps!), brisk walking.',
+        avoid: 'Skipping movement breaks on long flights or desk days.',
+        criteria: 'Strong symmetrical calf endurance; minimal evening swelling; full daily activity.'
+      },
+      {
+        name: 'Phase 3: Long-Term Venous Health',
+        patientTitle: 'Active Legs & Swelling Prevention',
+        clinicianTitle: 'Sustainable Calf-Pump & Active Lifestyle Habit',
+        patientGoal: 'Stay active with walking, swimming, or gym strength while keeping simple ankle-pump habits on long travel/work days.',
+        clinicianGoal: 'Maintain regular aerobic + calf-pump resistance training and monitor skin integrity around the medial gaiter area.',
+        allowed: 'Full walking, swimming, cycling, and gym exercise.',
+        avoid: 'Prolonged motionless standing/sitting without breaks.',
+        criteria: 'Sustained symptom control and healthy lower-leg skin.'
+      }
+    ],
+    clinicianPearls: [
+      'After an acute DVT, early ambulation (once therapeutically anticoagulated!) is SAFE and reduces Post-Thrombotic Syndrome — bed rest is outdated!',
+      'Ankle dorsiflexion stiffness directly impairs the calf-muscle pump — restoring knee-to-wall mobility boosts venous return.',
+      'Check the medial gaiter area (above inner ankle) for brownish hemosiderin staining or fragile skin before applying any tape or manual therapy.'
+    ],
+    redFlags: [
+      'Sudden NEW unilateral calf swelling, warmth, redness, or tenderness (suspect acute DVT — urgent medical workup!).',
+      'Sudden shortness of breath, sharp pleuritic chest pain, racing heart, or coughing blood (SUSPECT PULMONARY EMBOLISM — CALL EMERGENCY SERVICES IMMEDIATELY!).',
+      'Weeping skin breakdown, spreading redness/warmth (cellulitis), or open venous ulcer.'
+    ]
+  }
+);
