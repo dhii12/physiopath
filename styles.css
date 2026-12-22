@@ -1675,3 +1675,36 @@ select {
 .g-pill.symp { background: var(--symp-bg); color: var(--symp-fg); }
 .g-pill.cons { background: var(--cons-bg); color: var(--cons-fg); }
 .g-pill.rem  { background: var(--rem-bg); color: var(--rem-fg); }
+
+
+/* Printable Condition-Specific Patient Sheet */
+.handout-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+}
+
+.handout-sheet {
+  border: 1px solid var(--border-med);
+  border-radius: 14px;
+  padding: 20px;
+  background: #ffffff;
+}
+
+.handout-sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
