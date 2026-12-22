@@ -2152,7 +2152,7 @@ select {
   color: var(--text-secondary);
 }
 
-.bb-step strong {
+.bb-step > strong {
   display: block;
   color: #b91c1c;
   margin-bottom: 3px;
