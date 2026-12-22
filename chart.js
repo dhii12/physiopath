@@ -27,10 +27,11 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
   const yScale = (val) => pad.top + plotH - (val / 100) * plotH;
 
   // Build smooth sampled paths
-  const steps = 80;
+  const steps = 90;
   const painPts = [];
   const capPts = [];
-  const relapsePts = [];
+  const relapsePainPts = [];
+  const relapseCapPts = [];
 
   for (let i = 0; i <= steps; i++) {
     const w = (i / steps) * totalWks;
@@ -38,8 +39,20 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
     const x = xScale(w);
     painPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yScale(m.pain).toFixed(1)}`);
     capPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yScale(m.capacity).toFixed(1)}`);
-    relapsePts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yScale(m.relapsePain).toFixed(1)}`);
+    relapsePainPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yScale(m.relapsePain).toFixed(1)}`);
+    relapseCapPts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${yScale(m.relapseCapacity).toFixed(1)}`);
   }
+
+  // Coordinates for the visual "BOOM! Load Spike > Tissue Capacity" callout arrow
+  const boomWk = Math.min(totalWks - 1, sympWks + Math.min(1.4, traj.consWks * 0.25));
+  const boomM = window.PhysioApp.sampleWeekMetrics(boomWk, traj);
+  const boomX = xScale(boomWk);
+  const boomCapY = yScale(boomM.capacity);
+  const boomLoadY = yScale(90); // Sudden jump to ~90% full sport/activity load!
+  const bustWk = Math.min(totalWks - 1, sympWks + Math.min(3.1, traj.consWks * 0.55));
+  const bustM = window.PhysioApp.sampleWeekMetrics(bustWk, traj);
+  const bustX = xScale(bustWk);
+  const bustY = yScale(bustM.relapsePain);
 
   const capAreaPath =
     capPts.join(' ') +
@@ -115,14 +128,33 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
       <!-- Pain / Symptom Line -->
       <path d="${painPts.join(' ')}" fill="none" stroke="#C86D51" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
 
-      <!-- Relapse Overlay Curve (when Boom-Bust Simulator is ON) -->
+      <!-- Relapse Overlay (when Boom-Bust Simulator is ON) -->
       ${
         showRelapse
           ? `
-        <path d="${relapsePts.join(' ')}" fill="none" stroke="#DC2626" stroke-width="2.6" stroke-dasharray="7 5" stroke-linecap="round" />
-        <g transform="translate(${Math.min(W - pad.right - 95, xSymp + (xCons - xSymp) * 0.36)}, ${yScale(72)})">
-          <rect x="-4" y="-14" width="136" height="22" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1" />
-          <text x="64" y="1" text-anchor="middle" class="svg-relapse-badge">Boom-Bust Relapse!</text>
+        <!-- 1. Stalled / Dipped Tissue Capacity (dashed teal) -->
+        <path d="${relapseCapPts.join(' ')}" fill="none" stroke="#0F766E" stroke-width="2" stroke-dasharray="5 5" opacity="0.65" />
+
+        <!-- 2. Red Pain Flare-Up Rebound (dashed crimson) -->
+        <path d="${relapsePainPts.join(' ')}" fill="none" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="7 4" stroke-linecap="round" />
+
+        <!-- 3. Visual "BOOM" Overload Spike Shooting ABOVE Tissue Capacity! -->
+        <rect x="${boomX - 10}" y="${boomLoadY}" width="20" height="${Math.max(10, boomCapY - boomLoadY)}" rx="4" fill="#DC2626" fill-opacity="0.16" stroke="#DC2626" stroke-width="1.3" stroke-dasharray="3 2" />
+        <line x1="${boomX}" y1="${boomCapY}" x2="${boomX}" y2="${boomLoadY + 6}" stroke="#DC2626" stroke-width="2.4" />
+        <polygon points="${boomX},${boomLoadY} ${boomX - 5},${boomLoadY + 9} ${boomX + 5},${boomLoadY + 9}" fill="#DC2626" />
+
+        <!-- Callout 1: BOOM (Load > Capacity) -->
+        <g transform="translate(${Math.min(W - pad.right - 165, boomX + 14)}, ${boomLoadY + 12})">
+          <rect x="0" y="-12" width="158" height="28" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2" />
+          <text x="8" y="-1" class="svg-relapse-badge">1. BOOM: Activity ~90%</text>
+          <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#991B1B;">Exceeds ~${boomM.capacity}% tissue capacity!</text>
+        </g>
+
+        <!-- Callout 2: BUST (Pain Spikes Back Up) -->
+        <g transform="translate(${Math.min(W - pad.right - 146, Math.max(pad.left + 8, bustX + 12))}, ${Math.max(pad.top + 48, bustY - 6)})">
+          <rect x="0" y="-12" width="142" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#FCA5A5" stroke-width="1.2" />
+          <text x="8" y="-1" class="svg-relapse-badge">2. BUST: Flare-Up!</text>
+          <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#7F1D1D;">Pain rebounds &amp; healing stalls</text>
         </g>
       `
           : ''
