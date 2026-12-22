@@ -9,7 +9,8 @@
   const state = {
     view: 'home', // 'home' | 'explorer'
     mode: 'clinician', // 'clinician' | 'patient'
-    filter: 'all', // 'all' | 'tendinopathy' | 'acute'
+    filter: 'all', // 'all' | 'tendinopathy' | 'acute' | 'neural' | 'chronic' | 'vascular'
+    searchQuery: '',
     pathologyId: 'achilles',
     stage: 'dysrepair',
     chronicity: 'subacute',
@@ -38,16 +39,45 @@
   // Everyday plain-English titles for Patient View (zero medical jargon!)
   const PATIENT_NAMES = {
     achilles: 'Achilles Tendon Pain (Back of Ankle)',
+    insertional_achilles: 'Heel-Bone Achilles Pain (Back of Heel)',
     patellar: 'Jumper’s Knee (Front-of-Knee Tendon)',
+    pfp: 'Runner’s Knee (Front Kneecap Ache)',
     tennis_elbow: 'Tennis Elbow (Outer Elbow Pain)',
+    golfers_elbow: 'Golfer’s Elbow (Inner Elbow Pain)',
     rotator_cuff: 'Rotator Cuff Shoulder Pain',
+    frozen_shoulder: 'Frozen Shoulder (Stiff & Sore Shoulder)',
     gluteal: 'Outer Hip Tendon Pain',
+    proximal_hamstring: 'Deep Sit-Bone / High Hamstring Pain',
     plantar: 'Heel & Arch Pain (Plantar Fascia)',
+    de_quervain: 'Thumb-Side Wrist Pain',
     ankle_sprain: 'Rolled Ankle Sprain',
     hamstring: 'Pulled Hamstring Muscle',
+    calf_strain: 'Pulled Calf Muscle',
+    shin_splints: 'Shin Splints (Inner Shin Soreness)',
     acl: 'ACL Knee Reconstruction',
-    lumbar_disc: 'Lower Back Disc & Nerve Pain'
+    knee_oa: 'Knee Arthritis & Joint Stiffness',
+    lumbar_disc: 'Lower Back Disc & Nerve Pain',
+    cervical_radic: 'Pinched Neck Nerve & Arm Pain',
+    carpal_tunnel: 'Carpal Tunnel (Tingling Hand & Fingers)',
+    chronic_lbp: 'Long-Standing Lower Back Pain',
+    pad_claudication: 'Walking Calf Cramp (Leg Circulation / PAD)',
+    venous_insufficiency: 'Heavy / Swollen Lower Legs (Circulation)'
   };
+
+  function getCategoryBadge(cat) {
+    const map = {
+      tendinopathy: { cls: 'tendon', label: 'Tendon' },
+      acute: { cls: 'acute', label: 'Acute' },
+      neural: { cls: 'neural', label: 'Neural' },
+      chronic: { cls: 'chronic', label: 'Chronic' },
+      vascular: { cls: 'vascular', label: 'Vascular' }
+    };
+    return map[cat] || { cls: 'acute', label: 'MSK' };
+  }
+
+  function getSortedPathologies() {
+    return [...App.PATHOLOGIES].sort((a, b) => a.shortName.localeCompare(b.shortName));
+  }
 
   function painWords(vasNum) {
     const v = parseFloat(vasNum);
@@ -101,41 +131,55 @@
     return Number.isInteger(w) ? `${w}` : w.toFixed(1);
   }
 
-  // ---------- Sidebar Rendering ----------
+  // ---------- Sidebar Rendering (Alphabetical A-Z inside bounded vertical scroll) ----------
   function renderSidebar() {
     const listEl = document.getElementById('pathology-list');
-    const items = App.PATHOLOGIES.filter((p) => {
-      if (state.filter === 'all') return true;
-      return p.category === state.filter;
+    const q = (state.searchQuery || '').toLowerCase().trim();
+    const items = getSortedPathologies().filter((p) => {
+      if (state.filter !== 'all' && p.category !== state.filter) return false;
+      if (q) {
+        const hay = `${p.name} ${p.shortName} ${p.region} ${p.category} ${PATIENT_NAMES[p.id] || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
     });
 
-    listEl.innerHTML = items
-      .map((p) => {
-        const isActive = p.id === state.pathologyId;
-        const total = p.baseWeeks.symptomatic + p.baseWeeks.conservative + p.baseWeeks.remodeling;
-        const iconKey = App.getRegionIconKey(p.region);
-        return `
-          <button class="path-item ${isActive ? 'is-active' : ''}" data-path-id="${p.id}">
-            <div class="path-item-lead">
-              <div class="path-icon-box">${App.pxIcon(iconKey)}</div>
-              <div style="flex:1; min-width:0;">
-                <div class="path-item-top">
-                  <span class="path-item-name">${p.shortName}</span>
-                  <span class="pill-tag ${p.category === 'tendinopathy' ? 'tendon' : 'acute'}">
-                    ${p.category === 'tendinopathy' ? 'Tendon' : 'Acute'}
-                  </span>
-                </div>
-                <div class="path-item-meta">
-                  <span>${p.region}</span>
-                  <span>•</span>
-                  <span>~${total} wks full</span>
+    if (items.length === 0) {
+      listEl.innerHTML = `<div style="padding:14px 10px; font-size:12.5px; color:var(--text-muted); text-align:center;">No matching conditions. Try another keyword or switch filter to All.</div>`;
+    } else {
+      listEl.innerHTML = items
+        .map((p) => {
+          const isActive = p.id === state.pathologyId;
+          const total = p.baseWeeks.symptomatic + p.baseWeeks.conservative + p.baseWeeks.remodeling;
+          const iconKey = App.getRegionIconKey(p.region);
+          const catBadge = getCategoryBadge(p.category);
+          return `
+            <button class="path-item ${isActive ? 'is-active' : ''}" data-path-id="${p.id}">
+              <div class="path-item-lead">
+                <div class="path-icon-box">${App.pxIcon(iconKey)}</div>
+                <div style="flex:1; min-width:0;">
+                  <div class="path-item-top">
+                    <span class="path-item-name">${p.shortName}</span>
+                    <span class="pill-tag ${catBadge.cls}">${catBadge.label}</span>
+                  </div>
+                  <div class="path-item-meta">
+                    <span>${p.region}</span>
+                    <span>•</span>
+                    <span>~${total} wks full</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </button>
-        `;
-      })
-      .join('');
+            </button>
+          `;
+        })
+        .join('');
+    }
+
+    // Hide Zebra Corner button in Patient View so patients aren't alarmed by rare masqueraders
+    const zebraBtn = document.getElementById('open-zebras-btn');
+    if (zebraBtn) {
+      zebraBtn.style.display = state.mode === 'patient' ? 'none' : 'flex';
+    }
 
     listEl.querySelectorAll('.path-item').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1214,7 +1258,7 @@
             <circle cx="92" cy="68" r="4" fill="#0F766E" stroke="#fff" stroke-width="1.8"/>
             <text x="150" y="96" text-anchor="middle" style="font-size:10px; font-weight:700; fill:#9C6514;">Pain fades early —</text>
             <text x="150" y="108" text-anchor="middle" style="font-size:10px; font-weight:700; fill:#9C6514;">stay conservative!</text>
-            <text x="260" y="34" text-anchor="middle" style="font-size:9.5px; font-weight:700; fill:#0F766E;">True Tissue Strength</text>
+            <text x="255" y="11" text-anchor="middle" style="font-size:9.5px; font-weight:700; fill:#0F766E;">True Tissue Strength</text>
           </svg>
           <div class="home-stage-pills">
             <div class="home-stage-pill s1"><strong>1. Symptomatic</strong>Pain &amp; stiffness calm</div>
@@ -1272,31 +1316,39 @@
         </button>
       </section>
 
-      <!-- Quick-Jump Condition Explorer -->
+      <!-- Quick-Jump Condition Explorer (A-Z Bounded Vertical Scroll) -->
       <section class="card">
         <div class="hero-header" style="margin-bottom:4px;">
           <div>
-            <h2 class="section-heading">Or Jump Straight Into a Condition</h2>
+            <h2 class="section-heading">Or Jump Straight Into a Condition (${App.PATHOLOGIES.length} A–Z)</h2>
             <p class="hero-tagline" style="margin-top:3px; font-size:13.5px;">
-              6 core tendinopathies + 4 common acute/structural injuries — pick one to open its full trajectory &amp; pain map.
+              Tendinopathies, acute injuries, neural, chronic, and vascular (physio-scope) conditions — sorted alphabetically.
             </p>
           </div>
+          <button id="home-open-zebras" class="btn" style="border-style:dashed; border-color:#b97a1b; color:#7c4e0a; background:#fef8ec;">
+            <span>Zebra Corner (6 Rare Masqueraders)</span>
+          </button>
         </div>
-        <div class="home-cond-grid">
-          ${App.PATHOLOGIES.map((p) => {
-            const total = p.baseWeeks.symptomatic + p.baseWeeks.conservative + p.baseWeeks.remodeling;
-            const iconKey = App.getRegionIconKey(p.region);
-            return `
-              <button class="home-cond-btn" data-jump-path="${p.id}">
-                <div style="display:flex; align-items:center; justify-content:space-between;">
-                  <div class="path-icon-box">${App.pxIcon(iconKey)}</div>
-                  <span class="pill-tag ${p.category === 'tendinopathy' ? 'tendon' : 'acute'}">~${total}w</span>
-                </div>
-                <div class="home-cond-name">${p.shortName}</div>
-                <div class="home-cond-sub">${p.region}</div>
-              </button>
-            `;
-          }).join('')}
+        <div class="home-cond-scroll">
+          <div class="home-cond-grid" style="margin-top:0;">
+            ${getSortedPathologies()
+              .map((p) => {
+                const total = p.baseWeeks.symptomatic + p.baseWeeks.conservative + p.baseWeeks.remodeling;
+                const iconKey = App.getRegionIconKey(p.region);
+                const catBadge = getCategoryBadge(p.category);
+                return `
+                  <button class="home-cond-btn" data-jump-path="${p.id}">
+                    <div style="display:flex; align-items:center; justify-content:space-between;">
+                      <div class="path-icon-box">${App.pxIcon(iconKey)}</div>
+                      <span class="pill-tag ${catBadge.cls}">${catBadge.label} · ~${total}w</span>
+                    </div>
+                    <div class="home-cond-name">${p.shortName}</div>
+                    <div class="home-cond-sub">${p.region}</div>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
         </div>
       </section>
     `;
@@ -1342,6 +1394,41 @@
       renderAll();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
+
+    const homeZebraBtn = document.getElementById('home-open-zebras');
+    if (homeZebraBtn) {
+      homeZebraBtn.addEventListener('click', () => {
+        openModal('modal-zebras');
+        renderZebrasModal();
+      });
+    }
+  }
+
+  // ---------- Quarantined Zebra Diagnoses Modal ----------
+  function renderZebrasModal() {
+    const body = document.getElementById('zebras-body');
+    if (!body) return;
+    body.innerHTML = `
+      <div class="zebra-warning-banner">
+        <strong>Clinical Reasoning Rule — “When you hear hoofbeats, think horses, not zebras.”</strong><br />
+        These rare masqueraders are kept strictly separate from everyday pathologies so beginner physios don’t routinely chase exotic diagnoses. Use this reference only when a patient <strong>fails expected loading, shows red flags, or doesn’t match the classic mechanical pattern.</strong>
+      </div>
+      <div class="zebra-grid">
+        ${App.ZEBRA_DIAGNOSES.map(
+          (z) => `
+          <div class="zebra-card">
+            <h3>${z.name}</h3>
+            <span class="zebra-masq">Masquerades as: ${z.masqueradesAs}</span>
+            <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">${z.prevalence}</div>
+            <ul class="insight-list" style="font-size:12.5px; margin-top:2px;">
+              ${z.clinchers.map((c) => `<li>${c}</li>`).join('')}
+            </ul>
+            <div class="zebra-action">Action: ${z.action}</div>
+          </div>
+        `
+        ).join('')}
+      </div>
+    `;
   }
 
   // ---------- Master Render ----------
@@ -1396,6 +1483,24 @@
         renderSidebar();
       });
     });
+
+    // Sidebar search (live filter without rebuilding input)
+    const searchEl = document.getElementById('sidebar-search');
+    if (searchEl) {
+      searchEl.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderSidebar();
+      });
+    }
+
+    // Zebra Corner button in sidebar
+    const openZebrasBtn = document.getElementById('open-zebras-btn');
+    if (openZebrasBtn) {
+      openZebrasBtn.addEventListener('click', () => {
+        openModal('modal-zebras');
+        renderZebrasModal();
+      });
+    }
 
     // Header actions
     document.getElementById('open-guesswho-btn').addEventListener('click', () => {
