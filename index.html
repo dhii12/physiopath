@@ -62,15 +62,23 @@
 
   <!-- Main Workspace Shell (Pathology Explorer) -->
   <div id="explorer-shell" class="app-shell" style="display:none;">
-    <!-- Left Sidebar: Pathologies -->
+    <!-- Left Sidebar: Pathologies (A-Z Vertical Scroll Window) -->
     <aside class="sidebar" aria-label="Pathology selector">
-      <h2 class="sidebar-title">Conditions &amp; Tendinopathies</h2>
-      <div class="filter-tabs">
-        <button class="filter-tab is-active" data-filter="all">All (10)</button>
-        <button class="filter-tab" data-filter="tendinopathy">Tendons (6)</button>
-        <button class="filter-tab" data-filter="acute">Acute (4)</button>
+      <h2 class="sidebar-title">Conditions Library (A–Z)</h2>
+      <input id="sidebar-search" class="sidebar-search" type="search" placeholder="Search (e.g., shin, PAD, carpal, hip)..." autocomplete="off" />
+      <div class="filter-tabs filter-tabs-6">
+        <button class="filter-tab is-active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="tendinopathy">Tendon</button>
+        <button class="filter-tab" data-filter="acute">Acute</button>
+        <button class="filter-tab" data-filter="neural">Neural</button>
+        <button class="filter-tab" data-filter="chronic">Chronic</button>
+        <button class="filter-tab" data-filter="vascular">Vascular</button>
       </div>
       <div id="pathology-list" class="pathology-list"></div>
+      <button id="open-zebras-btn" class="zebra-sidebar-btn" title="Rare clinical masqueraders (Clinician Reference Only)">
+        <span>Zebra Corner (Rare Masqueraders)</span>
+        <span class="badge-soft" style="font-size:10px; background:#fff;">6</span>
+      </button>
     </aside>
 
     <!-- Main Dynamic Clinical Stage -->
@@ -112,6 +120,22 @@
         <button class="icon-close" aria-label="Close">&times;</button>
       </div>
       <div id="handout-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Zebra Diagnoses (Quarantined Rare Masqueraders) -->
+  <div id="modal-zebras" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="zebra-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="zebra-title" class="modal-title">Zebra Corner — Rare Clinical Masqueraders</h2>
+          <div style="font-size:13px; color:var(--text-muted);">
+            Quarantined clinician reference so rare diagnoses never crowd everyday clinical reasoning.
+          </div>
+        </div>
+        <button class="icon-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="zebras-body"></div>
     </div>
   </div>
 
