@@ -2114,3 +2114,52 @@ select {
   scrollbar-width: thin;
   scrollbar-color: var(--border-med) transparent;
 }
+
+
+/* Boom-Bust Explainer Card & Stalled Capacity Legend */
+.legend-line.cap-stalled {
+  background: repeating-linear-gradient(90deg, #0f766e 0 4px, transparent 4px 8px);
+}
+
+.boombust-explainer {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.boombust-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #991b1b;
+  margin-bottom: 10px;
+}
+
+.boombust-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.bb-step {
+  background: #ffffff;
+  border: 1px solid #fee2e2;
+  border-radius: 9px;
+  padding: 10px 11px;
+  font-size: 12.2px;
+  line-height: 1.42;
+  color: var(--text-secondary);
+}
+
+.bb-step strong {
+  display: block;
+  color: #b91c1c;
+  margin-bottom: 3px;
+}
+
+@media (max-width: 780px) {
+  .boombust-steps {
+    grid-template-columns: 1fr;
+  }
+}
