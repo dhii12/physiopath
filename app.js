@@ -7,6 +7,7 @@
   const App = window.PhysioApp;
 
   const state = {
+    view: 'home', // 'home' | 'explorer'
     mode: 'clinician', // 'clinician' | 'patient'
     filter: 'all', // 'all' | 'tendinopathy' | 'acute'
     pathologyId: 'achilles',
@@ -1163,22 +1164,227 @@
     document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('is-open'));
   }
 
+  // ---------- Home Landing Page ----------
+  function renderHomeLanding() {
+    const homeEl = document.getElementById('home-landing');
+    if (!homeEl) return;
+
+    homeEl.innerHTML = `
+      <!-- Hero Welcome Banner -->
+      <section class="home-hero">
+        <div>
+          <div class="home-eyebrow">
+            ${App.pxIcon('sparkle')}
+            <span>Recovery Trajectory &amp; Clinical Reasoning Companion</span>
+          </div>
+          <h1 class="home-title">Feeling better isn’t the same as being fully healed.</h1>
+          <p class="home-sub">
+            Built for <strong>new &amp; student physiotherapists</strong> and their <strong>patients</strong> — visualize how long pain lasts, how many extra weeks to stay conservative after becoming pain-free, and how to rule out look-alike conditions.
+          </p>
+          <div class="home-cta-row">
+            <button class="btn btn-primary btn-lg" data-enter-role="clinician">
+              ${App.pxIcon('clinician')}
+              <span>Enter Clinician View</span>
+            </button>
+            <button class="btn btn-accent-soft btn-lg" data-enter-role="patient">
+              ${App.pxIcon('patient')}
+              <span>Enter Patient View</span>
+            </button>
+            <button class="btn btn-lg" id="home-cta-guesswho">
+              ${App.pxIcon('guesswho')}
+              <span>Play Guess Who?</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mini Visual Preview: Pain vs Tissue Capacity -->
+        <div class="home-visual-card">
+          <div class="home-visual-title">The #1 Recovery Concept</div>
+          <svg viewBox="0 0 320 138" style="width:100%; height:auto; display:block;" role="img" aria-label="Pain drops early while true tissue strength takes longer to rebuild">
+            <rect x="8" y="14" width="84" height="104" rx="5" fill="#FDF1EC"/>
+            <rect x="92" y="14" width="114" height="104" fill="#FEF8EC"/>
+            <rect x="206" y="14" width="106" height="104" rx="5" fill="#ECF7F2"/>
+            <!-- Tissue Capacity Curve (Teal) -->
+            <path d="M 12 96 C 72 86, 130 62, 206 36 C 245 24, 280 20, 308 18" fill="none" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/>
+            <!-- Pain Curve (Coral) -->
+            <path d="M 12 28 C 46 68, 72 102, 96 108 C 146 112, 220 114, 308 115" fill="none" stroke="#C86D51" stroke-width="2.8" stroke-linecap="round"/>
+            <!-- Gap Marker -->
+            <line x1="92" y1="68" x2="92" y2="107" stroke="#B97A1B" stroke-width="2" stroke-dasharray="3 3"/>
+            <circle cx="92" cy="107" r="4" fill="#C86D51" stroke="#fff" stroke-width="1.8"/>
+            <circle cx="92" cy="68" r="4" fill="#0F766E" stroke="#fff" stroke-width="1.8"/>
+            <text x="150" y="96" text-anchor="middle" style="font-size:10px; font-weight:700; fill:#9C6514;">Pain fades early —</text>
+            <text x="150" y="108" text-anchor="middle" style="font-size:10px; font-weight:700; fill:#9C6514;">stay conservative!</text>
+            <text x="260" y="34" text-anchor="middle" style="font-size:9.5px; font-weight:700; fill:#0F766E;">True Tissue Strength</text>
+          </svg>
+          <div class="home-stage-pills">
+            <div class="home-stage-pill s1"><strong>1. Symptomatic</strong>Pain &amp; stiffness calm</div>
+            <div class="home-stage-pill s2"><strong>2. Stay Conservative</strong>Pain-free, still rebuilding</div>
+            <div class="home-stage-pill s3"><strong>3. Peak Load</strong>Remodeled &amp; resilient</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Choose Your Experience (2 Role Cards) -->
+      <section class="home-roles-grid">
+        <button class="role-card" data-enter-role="clinician">
+          <div class="role-card-head">
+            <div class="role-icon-badge">${App.pxIcon('clinician')}</div>
+            <span class="badge-soft teal">For New &amp; Student Physios</span>
+          </div>
+          <h2>Clinician View</h2>
+          <p>
+            Explore Cook &amp; Purdam tendon staging, 24-hour load-response rules, pain-location 70% rule-out maps, objective progression criteria, red flags, and 1-click printable patient handouts.
+          </p>
+          <div class="role-card-link">Open Clinician Workspace →</div>
+        </button>
+
+        <button class="role-card" data-enter-role="patient">
+          <div class="role-card-head">
+            <div class="role-icon-badge" style="background:#FDF1EC; border-color:#F3D3C7;">${App.pxIcon('patient')}</div>
+            <span class="badge-soft amber">Zero Medical Jargon</span>
+          </div>
+          <h2>Patient View</h2>
+          <p>
+            Easy-to-follow recovery timelines in plain everyday language — see your “False Finish Line,” why gentle loading beats bed rest, and a simple 24-hour Traffic Light self-check.
+          </p>
+          <div class="role-card-link">Open Patient Guide →</div>
+        </button>
+      </section>
+
+      <!-- Interactive Tools Hub -->
+      <section class="home-features-grid">
+        <button class="feature-tile" id="home-tile-guesswho">
+          <div class="role-icon-badge" style="width:40px; height:40px;">${App.pxIcon('guesswho')}</div>
+          <h3>Pathology “Guess Who?” Game</h3>
+          <p>Practice asking high-yield location &amp; behavior questions across 16 clinical differentials — includes Normal &amp; Hard Mode (type your diagnosis).</p>
+        </button>
+
+        <button class="feature-tile" id="home-tile-compare">
+          <div class="role-icon-badge" style="width:40px; height:40px;">${App.pxIcon('compare')}</div>
+          <h3>Compare Timelines Side-by-Side</h3>
+          <p>Compare muscle strains, tendinopathies, and surgical grafts on one shared week ruler to see why conservative windows differ so much.</p>
+        </button>
+
+        <button class="feature-tile" id="home-tile-relapse">
+          <div class="role-icon-badge" style="width:40px; height:40px; background:var(--symp-bg); border-color:var(--symp-border);">${App.pxIcon('flare')}</div>
+          <h3>Boom-Bust Relapse Simulator</h3>
+          <p>Show patients visually what happens when they stop rehab the week pain disappears — and how staying conservative prevents flare-ups.</p>
+        </button>
+      </section>
+
+      <!-- Quick-Jump Condition Explorer -->
+      <section class="card">
+        <div class="hero-header" style="margin-bottom:4px;">
+          <div>
+            <h2 class="section-heading">Or Jump Straight Into a Condition</h2>
+            <p class="hero-tagline" style="margin-top:3px; font-size:13.5px;">
+              6 core tendinopathies + 4 common acute/structural injuries — pick one to open its full trajectory &amp; pain map.
+            </p>
+          </div>
+        </div>
+        <div class="home-cond-grid">
+          ${App.PATHOLOGIES.map((p) => {
+            const total = p.baseWeeks.symptomatic + p.baseWeeks.conservative + p.baseWeeks.remodeling;
+            const iconKey = App.getRegionIconKey(p.region);
+            return `
+              <button class="home-cond-btn" data-jump-path="${p.id}">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div class="path-icon-box">${App.pxIcon(iconKey)}</div>
+                  <span class="pill-tag ${p.category === 'tendinopathy' ? 'tendon' : 'acute'}">~${total}w</span>
+                </div>
+                <div class="home-cond-name">${p.shortName}</div>
+                <div class="home-cond-sub">${p.region}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </section>
+    `;
+
+    // Bind Home Actions
+    homeEl.querySelectorAll('[data-enter-role]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.getAttribute('data-enter-role');
+        state.view = 'explorer';
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    homeEl.querySelectorAll('[data-jump-path]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextId = btn.getAttribute('data-jump-path');
+        const nextPath = getPathology(nextId);
+        state.pathologyId = nextId;
+        if (nextPath.supportsContinuum) state.stage = nextPath.defaultStage || 'dysrepair';
+        state.selectedWeek = App.calculateTrajectory(nextPath, state).sympWks;
+        state.view = 'explorer';
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    const openGW = () => {
+      openModal('modal-guesswho');
+      renderGuessWhoModal();
+    };
+    document.getElementById('home-cta-guesswho').addEventListener('click', openGW);
+    document.getElementById('home-tile-guesswho').addEventListener('click', openGW);
+
+    document.getElementById('home-tile-compare').addEventListener('click', () => {
+      openModal('modal-compare');
+      renderCompareModal();
+    });
+
+    document.getElementById('home-tile-relapse').addEventListener('click', () => {
+      state.showRelapse = true;
+      state.view = 'explorer';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
   // ---------- Master Render ----------
   function renderAll() {
+    const isHome = state.view === 'home';
+    const homeEl = document.getElementById('home-landing');
+    const expEl = document.getElementById('explorer-shell');
+    const navHomeBtn = document.getElementById('nav-home-btn');
+
+    if (homeEl) homeEl.style.display = isHome ? 'flex' : 'none';
+    if (expEl) expEl.style.display = isHome ? 'none' : 'grid';
+    if (navHomeBtn) navHomeBtn.classList.toggle('is-active', isHome);
+
     document.querySelectorAll('[data-mode]').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-mode') === state.mode);
+      btn.classList.toggle('is-active', !isHome && btn.getAttribute('data-mode') === state.mode);
     });
-    renderSidebar();
-    renderMainStage();
+
+    if (isHome) {
+      renderHomeLanding();
+    } else {
+      renderSidebar();
+      renderMainStage();
+    }
   }
 
   // ---------- Init ----------
   document.addEventListener('DOMContentLoaded', () => {
     hydrateStaticPixelIcons();
+
+    // Home navigation (brand click or Home tab)
+    const goHome = () => {
+      state.view = 'home';
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    document.getElementById('brand-home-btn').addEventListener('click', goHome);
+    document.getElementById('nav-home-btn').addEventListener('click', goHome);
+
     // Role mode toggle
     document.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.mode = btn.getAttribute('data-mode');
+        state.view = 'explorer';
         renderAll();
       });
     });
