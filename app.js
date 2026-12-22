@@ -410,7 +410,12 @@
             <div class="chart-legend" style="margin-top:6px;">
               <span class="legend-item"><i class="legend-line cap"></i> True Tissue Capacity</span>
               <span class="legend-item"><i class="legend-line pain"></i> Pain / Symptoms</span>
-              ${state.showRelapse ? '<span class="legend-item"><i class="legend-line relapse"></i> Rushing Back (Relapse)</span>' : ''}
+              ${
+                state.showRelapse
+                  ? `<span class="legend-item"><i class="legend-line relapse"></i> Relapse Pain Rebound</span>
+                     <span class="legend-item"><i class="legend-line cap-stalled"></i> Stalled Tissue Capacity</span>`
+                  : ''
+              }
             </div>
           </div>
 
@@ -420,6 +425,42 @@
         </div>
 
         <div id="chart-container" class="chart-wrap"></div>
+
+        ${
+          state.showRelapse
+            ? `
+        <div class="boombust-explainer">
+          <div class="boombust-title">What You’re Seeing: The Boom–Bust Relapse Cycle</div>
+          <div class="boombust-steps">
+            <div class="bb-step">
+              <strong>1. The “Boom” (~Wk ${fmtWks(traj.sympWks)})</strong>
+              <span>${
+                isPatient
+                  ? `Pain drops to almost zero, so you jump back to ~90% normal sport/activity — <strong>above</strong> the teal line (your body is only ~${traj.capAtPainFree}% rebuilt!).`
+                  : `Pain settles (~1/10) while tissue capacity is only ~${traj.capAtPainFree}%. Returning to ~90% full load shoots demand <strong>above</strong> the teal tissue-capacity ceiling (red overload arrow).`
+              }</span>
+            </div>
+            <div class="bb-step">
+              <strong>2. The “Bust” (24–72 hrs later)</strong>
+              <span>${
+                isPatient
+                  ? `Because your activity went over what the tissue could handle, the red dotted pain line spikes right back up — forcing sudden rest.`
+                  : `Acute mechanical overload triggers a reactive flare (red dashed pain rebound to ~7/10), forcing sudden offloading.`
+              }</span>
+            </div>
+            <div class="bb-step">
+              <strong>3. Stalled Healing (Dashed Teal Line)</strong>
+              <span>${
+                isPatient
+                  ? `Stopping and starting stalls your rebuilding (lower dashed teal line) and easily adds <strong>+4 to +8 extra weeks</strong> compared to staying steady!`
+                  : `Forced rest deconditions the tendon (lower dashed teal capacity curve), adding <strong>+4 to +8+ weeks</strong> and repeating the boom–bust loop.`
+              }</span>
+            </div>
+          </div>
+        </div>
+        `
+            : ''
+        }
 
         <!-- Interactive Week Scrubber (60fps zero-rebuild!) -->
         <div class="scrubber-bar">
