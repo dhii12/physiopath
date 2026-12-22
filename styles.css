@@ -280,9 +280,11 @@ select {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  max-height: calc(100vh - 230px);
+  max-height: 390px;
   overflow-y: auto;
-  padding-right: 2px;
+  padding-right: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-med) transparent;
 }
 
 .path-item {
@@ -1289,19 +1291,18 @@ select {
     position: static;
     min-width: 0;
     max-width: 100%;
-    overflow: hidden;
   }
   .pathology-list {
-    flex-direction: row;
-    overflow-x: auto;
-    max-height: none;
-    padding-bottom: 6px;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 235px;
+    padding-right: 4px;
     width: 100%;
   }
   .path-item {
-    width: auto;
-    min-width: 210px;
-    flex-shrink: 0;
+    width: 100%;
+    min-width: 0;
     border-color: var(--border-light);
     background: var(--bg-canvas);
   }
@@ -1982,4 +1983,134 @@ select {
   .home-title {
     font-size: 32px;
   }
+}
+
+
+/* Sidebar Search & Quarantined Zebra Corner Styling */
+.sidebar-search {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-med);
+  background: var(--bg-canvas);
+  font-size: 13px;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+.sidebar-search:focus {
+  outline: none;
+  border-color: var(--teal-700);
+  background: #ffffff;
+}
+
+.zebra-sidebar-btn {
+  margin-top: 12px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px dashed #b97a1b;
+  background: #fef8ec;
+  color: #7c4e0a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.zebra-sidebar-btn:hover {
+  background: #fdecc8;
+}
+
+.zebra-warning-banner {
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #fef8ec;
+  border: 1.5px solid #f5dfaf;
+  color: #7c4e0a;
+  font-size: 13.5px;
+  margin-bottom: 16px;
+}
+
+.zebra-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.zebra-card {
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  padding: 15px 16px;
+  background: var(--bg-canvas);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.zebra-card h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.zebra-masq {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--symp-fg);
+  background: var(--symp-bg);
+  padding: 4px 9px;
+  border-radius: 7px;
+  display: inline-block;
+  align-self: flex-start;
+}
+
+.zebra-action {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-med);
+  font-size: 12.5px;
+  color: var(--danger-fg);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .zebra-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* Category Pill Colors (Neural, Chronic, Vascular) + 6-Tab Filter Grid */
+.filter-tabs-6 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.pill-tag.neural {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.pill-tag.chronic {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.pill-tag.vascular {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.home-cond-scroll {
+  max-height: 310px;
+  overflow-y: auto;
+  padding-right: 6px;
+  margin-top: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-med) transparent;
 }
