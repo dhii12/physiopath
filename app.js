@@ -251,6 +251,10 @@
             <h1 class="hero-title">${displayTitle}</h1>
             <p class="hero-tagline">${isPatient ? p.taglinePatient : p.taglineClinician}</p>
           </div>
+          <button id="hero-print-sheet-btn" class="btn btn-primary" style="flex-shrink:0;" title="Open printable take-home sheet for ${p.shortName}">
+            ${App.pxIcon('handout')}
+            <span>Print ${p.shortName} Sheet</span>
+          </button>
         </div>
 
         <!-- 4 Timeline KPI Cards -->
@@ -649,6 +653,14 @@
       });
     });
 
+    const heroPrintBtn = document.getElementById('hero-print-sheet-btn');
+    if (heroPrintBtn) {
+      heroPrintBtn.addEventListener('click', () => {
+        openModal('modal-handout');
+        renderHandoutModal();
+      });
+    }
+
     const relapseBtn = document.getElementById('relapse-toggle-btn');
     if (relapseBtn) {
       relapseBtn.addEventListener('click', () => {
@@ -1022,48 +1034,84 @@
     const p = getPathology();
     const traj = App.calculateTrajectory(p, state);
     const body = document.getElementById('handout-body');
+    const friendlyTitle = PATIENT_NAMES[p.id] || p.name;
+    const todayStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    const painMap = App.PAIN_MAPS[p.id];
 
     body.innerHTML = `
-      <div style="border:1px solid var(--border-med); border-radius:14px; padding:20px; background:#fff;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--border-light); padding-bottom:12px; margin-bottom:14px;">
+      <div class="no-print handout-toolbar">
+        <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1;">
+          <input id="handout-patient-name" class="gw-hard-input" style="min-width:170px; padding:7px 10px; font-size:13px;" type="text" placeholder="Patient name (optional)" />
+          <input id="handout-physio-note" class="gw-hard-input" style="min-width:220px; padding:7px 10px; font-size:13px;" type="text" placeholder="Custom physio note / exercises (optional)" />
+        </div>
+        <button id="print-handout-btn" class="btn btn-primary">
+          ${App.pxIcon('handout')}
+          <span>Print / Save PDF</span>
+        </button>
+      </div>
+
+      <div class="handout-sheet">
+        <div class="handout-sheet-head">
           <div>
-            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; color:var(--teal-700);">Personal Recovery Timeline</div>
-            <h3 style="margin:2px 0 0; font-family:var(--font-serif); font-size:24px;">${p.name}</h3>
+            <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal-700);">
+              PhysioPath · Patient Take-Home Recovery Sheet
+            </div>
+            <h3 style="margin:3px 0 2px; font-family:var(--font-serif); font-size:24px; color:var(--text-primary);">${friendlyTitle}</h3>
+            <div style="font-size:12.5px; color:var(--text-muted);">Clinical name: ${p.name} · ${p.region}</div>
           </div>
-          <span class="badge-soft teal">${p.region}</span>
+          <div style="text-align:right; font-size:12.5px; color:var(--text-secondary);">
+            <div><strong>Patient:</strong> <span id="sheet-patient-name">________________</span></div>
+            <div><strong>Date:</strong> ${todayStr}</div>
+          </div>
         </div>
 
-        <div class="kpi-grid" style="margin-top:0; margin-bottom:16px;">
+        <!-- 4 Plain-English Timeline Numbers -->
+        <div class="kpi-grid" style="margin-top:0; margin-bottom:14px;">
           <div class="kpi-card symp">
-            <div class="kpi-label">Symptomatic Phase</div>
+            <div class="kpi-label">Step 1 · Sore &amp; Stiff</div>
             <div class="kpi-value">Wks 0–${fmtWks(traj.sympWks)}</div>
-          </div>
-          <div class="kpi-card cons">
-            <div class="kpi-label">Stay Conservative</div>
-            <div class="kpi-value">+${fmtWks(traj.consWks)} wks</div>
-            <div class="kpi-sub">Until Wk ${fmtWks(traj.consEndWks)}</div>
-          </div>
-          <div class="kpi-card rem">
-            <div class="kpi-label">Full Recovery</div>
-            <div class="kpi-value">${fmtWks(traj.totalWks)} wks</div>
+            <div class="kpi-sub">Pain gradually settles</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Safe Pain Rule</div>
-            <div class="kpi-value">≤ 3 / 10</div>
-            <div class="kpi-sub">Settles within 24h</div>
+            <div class="kpi-label">False Finish Line</div>
+            <div class="kpi-value">~Wk ${fmtWks(traj.sympWks)}</div>
+            <div class="kpi-sub">Only ~${traj.capAtPainFree}% rebuilt!</div>
+          </div>
+          <div class="kpi-card cons">
+            <div class="kpi-label">Step 2 · Play It Safe</div>
+            <div class="kpi-value">+${fmtWks(traj.consWks)} wks</div>
+            <div class="kpi-sub">Stay steady to Wk ${fmtWks(traj.consEndWks)}</div>
+          </div>
+          <div class="kpi-card rem">
+            <div class="kpi-label">Step 3 · Back to 100%</div>
+            <div class="kpi-value">${fmtWks(traj.totalWks)} wks</div>
+            <div class="kpi-sub">Full strength &amp; sport</div>
           </div>
         </div>
 
-        <div class="insight-box analogy" style="margin-bottom:14px;">
-          <h4>Remember: ${p.analogyTitle}</h4>
-          <p style="margin:0; font-size:13.5px;">${p.analogyPatient}</p>
+        <!-- Analogy + Typical Sore Spot -->
+        <div style="display:grid; grid-template-columns:1.35fr 1fr; gap:12px; margin-bottom:14px;">
+          <div class="insight-box analogy" style="padding:13px 15px;">
+            <h4 style="margin-bottom:5px;">Why Not Stop When Pain Stops? (${p.analogyTitle})</h4>
+            <p style="margin:0; font-size:12.8px; color:var(--text-primary);">${p.analogyPatient}</p>
+          </div>
+          <div class="insight-box" style="padding:13px 15px;">
+            <h4 style="margin-bottom:5px;">24-Hour Pain Traffic Light</h4>
+            <div style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
+              <div><strong style="color:var(--rem-fg);">● Green (0–3/10):</strong> Safe! Settles within 24 hrs.</div>
+              <div><strong style="color:var(--cons-fg);">● Amber (4–5/10):</strong> Hold steady — don’t add load yet.</div>
+              <div><strong style="color:var(--danger-fg);">● Red (6+/10 or worse next AM):</strong> Dial back 20–30%.</div>
+            </div>
+            ${painMap ? `<div style="margin-top:7px; padding-top:6px; border-top:1px dashed var(--border-med); font-size:11.5px; color:var(--text-secondary);"><strong>Typical spot:</strong> ${painMap.primaryZone.label}</div>` : ''}
+          </div>
         </div>
 
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+        <!-- 3-Stage Do / Avoid Roadmap -->
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
           ${p.phases
             .map(
               (ph, idx) => `
-              <div style="border:1px solid var(--border-light); border-radius:10px; padding:11px; font-size:12.5px;">
+              <div style="border:1px solid var(--border-light); border-radius:10px; padding:10px 11px; font-size:12px; background:var(--bg-canvas);">
                 <strong style="color:var(--teal-800); display:block; margin-bottom:4px;">Stage ${idx + 1}: ${ph.patientTitle}</strong>
                 <div style="margin-bottom:4px;"><strong>Do:</strong> ${ph.allowed}</div>
                 <div><strong>Avoid:</strong> ${ph.avoid}</div>
@@ -1072,12 +1120,34 @@
             )
             .join('')}
         </div>
-      </div>
 
-      <div class="no-print" style="margin-top:16px; display:flex; justify-content:flex-end; gap:10px;">
-        <button id="print-handout-btn" class="btn btn-primary">Print / Save as PDF</button>
+        <!-- Physio Custom Notes Box -->
+        <div style="border:1px dashed var(--border-med); border-radius:10px; padding:10px 13px; font-size:12.5px; background:#fff;">
+          <strong style="color:var(--teal-800);">My Physio’s Notes &amp; Home Exercises:</strong>
+          <div id="sheet-physio-note" style="margin-top:5px; min-height:28px; color:var(--text-primary);">
+            Follow your prescribed strengthening plan 3x/week and keep checking next-morning stiffness.
+          </div>
+        </div>
       </div>
     `;
+
+    const nameInput = document.getElementById('handout-patient-name');
+    const noteInput = document.getElementById('handout-physio-note');
+    const nameOut = document.getElementById('sheet-patient-name');
+    const noteOut = document.getElementById('sheet-physio-note');
+
+    if (nameInput && nameOut) {
+      nameInput.addEventListener('input', () => {
+        nameOut.textContent = nameInput.value.trim() || '________________';
+      });
+    }
+    if (noteInput && noteOut) {
+      noteInput.addEventListener('input', () => {
+        noteOut.textContent =
+          noteInput.value.trim() ||
+          'Follow your prescribed strengthening plan 3x/week and keep checking next-morning stiffness.';
+      });
+    }
 
     document.getElementById('print-handout-btn').addEventListener('click', () => window.print());
   }
