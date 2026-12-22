@@ -844,15 +844,29 @@ window.PhysioApp.sampleWeekMetrics = function (w, traj) {
     capacity = 84 + 14 * (1 - Math.pow(1 - t, 1.6));
   }
 
-  // Relapse curve (if patient stops rehab / spikes load right at sympWks + 0.5)
+  // Boom-Bust Relapse model (if patient stops rehab & spikes load to ~88% right when pain fades!)
   let relapsePain = pain;
-  const spikeStart = sympWks + Math.min(1, traj.consWks * 0.2);
+  let relapseCapacity = capacity;
+  let boomLoad = null; // Applied activity load that shoots ABOVE tissue capacity!
+  const spikeStart = sympWks + Math.min(0.8, traj.consWks * 0.15);
   if (clampedW > spikeStart) {
     const dt = clampedW - spikeStart;
-    // Boom-bust double-humped flare-up wave
-    const wave1 = 56 * Math.exp(-Math.pow((dt - 2.2) / 2.3, 2));
-    const wave2 = 42 * Math.exp(-Math.pow((dt - (traj.consWks * 0.85 + 2.5)) / 2.8, 2));
-    relapsePain = Math.min(86, pain + wave1 + wave2);
+    // Two classic Boom-Bust cycles:
+    // Boom 1: patient jumps to ~88% activity load when tissue capacity is only ~54% -> sharp overload!
+    const boom1 = 38 * Math.exp(-Math.pow((dt - 1.1) / 1.0, 2));
+    // Bust 1: pain flares back up to ~68-78%, forcing rest -> tissue capacity dips/stalls
+    const flare1 = 64 * Math.exp(-Math.pow((dt - 2.3) / 1.9, 2));
+    // Boom 2 & Bust 2: feels okay again later, spikes again
+    const boom2Center = Math.max(5.5, traj.consWks * 0.8 + 1.8);
+    const flare2 = 46 * Math.exp(-Math.pow((dt - (boom2Center + 1.2)) / 2.2, 2));
+
+    relapsePain = Math.min(86, pain + flare1 + flare2);
+    // Tissue capacity dips during forced rest & stalls ~18-24% behind the guided conservative curve!
+    const capPenalty = 18 * (1 - Math.exp(-dt / 2.0)) + 10 * Math.exp(-Math.pow((dt - 3.0) / 2.5, 2));
+    relapseCapacity = Math.max(28, capacity - capPenalty);
+
+    // Applied activity load spike (visibly crosses ABOVE the teal tissue capacity curve!)
+    boomLoad = Math.min(94, Math.max(capAtPainFree + 2, capAtPainFree + boom1 * 0.95));
   }
 
   let phaseIndex = 0;
@@ -871,6 +885,8 @@ window.PhysioApp.sampleWeekMetrics = function (w, traj) {
     vas: (pain / 10).toFixed(1),
     capacity: Math.round(capacity),
     relapsePain: Math.round(relapsePain),
+    relapseCapacity: Math.round(relapseCapacity),
+    boomLoad: boomLoad !== null ? Math.round(boomLoad) : null,
     phaseIndex,
     phaseLabel
   };
