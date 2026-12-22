@@ -1708,3 +1708,278 @@ select {
   margin-bottom: 14px;
   flex-wrap: wrap;
 }
+
+
+/* ==========================================================================
+   Home Landing Page (Calm Clinical Welcome Hub)
+   ========================================================================== */
+.brand-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.home-shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+
+.home-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f7f5 100%);
+  border: 1px solid var(--border-light);
+  border-radius: 24px;
+  padding: 38px 36px;
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: 1.25fr 0.9fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.home-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--teal-800);
+  background: var(--teal-100);
+  border: 1px solid var(--teal-200);
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.home-title {
+  margin: 0 0 12px;
+  font-family: var(--font-serif);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.home-sub {
+  margin: 0 0 22px;
+  font-size: 15.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  max-width: 580px;
+}
+
+.home-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.btn-lg {
+  padding: 12px 20px;
+  font-size: 14px;
+  border-radius: 12px;
+}
+
+/* Mini Visual Concept Card on Right of Hero */
+.home-visual-card {
+  background: #ffffff;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: var(--shadow-xs);
+}
+
+.home-visual-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 10px;
+}
+
+.home-stage-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.home-stage-pill {
+  padding: 8px 9px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.home-stage-pill strong { display: block; font-size: 11.5px; margin-bottom: 2px; }
+.home-stage-pill.s1 { background: var(--symp-bg); color: var(--symp-fg); }
+.home-stage-pill.s2 { background: var(--cons-bg); color: var(--cons-fg); }
+.home-stage-pill.s3 { background: var(--rem-bg); color: var(--rem-fg); }
+
+/* Role Entry Cards */
+.home-roles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.role-card {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: 18px;
+  padding: 24px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.role-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--teal-700);
+  box-shadow: var(--shadow-md);
+}
+
+.role-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.role-icon-badge {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--teal-100);
+  border: 1px solid var(--teal-200);
+  display: grid;
+  place-items: center;
+}
+
+.role-icon-badge .px-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.role-card h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.role-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.role-card-link {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--teal-700);
+}
+
+/* 3 Feature Hub Cards */
+.home-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.feature-tile {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.feature-tile:hover {
+  border-color: var(--teal-700);
+  background: #fbfdfc;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.feature-tile h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.feature-tile p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* Quick-Jump Condition Grid on Home */
+.home-cond-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.home-cond-btn {
+  text-align: left;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  padding: 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home-cond-btn:hover {
+  background: var(--teal-100);
+  border-color: var(--teal-200);
+  transform: translateY(-1px);
+}
+
+.home-cond-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.home-cond-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 960px) {
+  .home-hero,
+  .home-roles-grid,
+  .home-features-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-cond-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .home-title {
+    font-size: 32px;
+  }
+}
