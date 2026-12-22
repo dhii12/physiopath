@@ -16,19 +16,22 @@
   <!-- Sticky Header -->
   <header class="app-header">
     <div class="header-inner">
-      <div class="brand">
+      <button class="brand brand-btn" id="brand-home-btn" title="Back to Home">
         <div class="brand-mark" id="brand-mark-icon" aria-hidden="true"></div>
-        <div>
+        <div style="text-align:left;">
           <div class="brand-title">PhysioPath</div>
           <div class="brand-subtitle">Recovery Timeline &amp; Clinical Companion</div>
         </div>
-      </div>
+      </button>
 
       <!-- Single-Click Clinician / Patient Toggle -->
       <div class="mode-toggle" role="tablist" aria-label="View Mode">
+        <button class="mode-btn" id="nav-home-btn" role="tab">
+          Home
+        </button>
         <button class="mode-btn is-active" data-mode="clinician" role="tab">
           <span class="px-slot" data-px="clinician"></span>
-          Clinician View (Beginner Physio)
+          Clinician View
         </button>
         <button class="mode-btn" data-mode="patient" role="tab">
           <span class="px-slot" data-px="patient"></span>
@@ -54,8 +57,11 @@
     </div>
   </header>
 
-  <!-- Main Workspace Shell -->
-  <div class="app-shell">
+  <!-- Home Landing View -->
+  <div id="home-landing" class="home-shell"></div>
+
+  <!-- Main Workspace Shell (Pathology Explorer) -->
+  <div id="explorer-shell" class="app-shell" style="display:none;">
     <!-- Left Sidebar: Pathologies -->
     <aside class="sidebar" aria-label="Pathology selector">
       <h2 class="sidebar-title">Conditions &amp; Tendinopathies</h2>
