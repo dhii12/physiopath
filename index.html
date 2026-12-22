@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysioPath — Recovery Trajectory &amp; Clinical Reasoning Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" id="brand-mark-icon" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title">PhysioPath</div>
+          <div class="brand-subtitle">Recovery Timeline &amp; Clinical Companion</div>
+        </div>
+      </div>
+
+      <!-- Single-Click Clinician / Patient Toggle -->
+      <div class="mode-toggle" role="tablist" aria-label="View Mode">
+        <button class="mode-btn is-active" data-mode="clinician" role="tab">
+          <span class="px-slot" data-px="clinician"></span>
+          Clinician View (Beginner Physio)
+        </button>
+        <button class="mode-btn" data-mode="patient" role="tab">
+          <span class="px-slot" data-px="patient"></span>
+          Patient View
+        </button>
+      </div>
+
+      <!-- Quick Tools -->
+      <div class="header-actions">
+        <button id="open-guesswho-btn" class="btn btn-accent-soft" title="Practice ruling out pathologies">
+          <span class="px-slot" data-px="guesswho"></span>
+          <span>Guess Who? Game</span>
+        </button>
+        <button id="open-compare-btn" class="btn" title="Compare recovery timelines side by side">
+          <span class="px-slot" data-px="compare"></span>
+          <span>Compare</span>
+        </button>
+        <button id="open-handout-btn" class="btn btn-primary" title="Printable patient timeline summary">
+          <span class="px-slot" data-px="handout"></span>
+          <span>Patient Handout</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Shell -->
+  <div class="app-shell">
+    <!-- Left Sidebar: Pathologies -->
+    <aside class="sidebar" aria-label="Pathology selector">
+      <h2 class="sidebar-title">Conditions &amp; Tendinopathies</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab is-active" data-filter="all">All (10)</button>
+        <button class="filter-tab" data-filter="tendinopathy">Tendons (6)</button>
+        <button class="filter-tab" data-filter="acute">Acute (4)</button>
+      </div>
+      <div id="pathology-list" class="pathology-list"></div>
+    </aside>
+
+    <!-- Main Dynamic Clinical Stage -->
+    <main id="main-stage" class="main-stage"></main>
+  </div>
+
+  <!-- MODAL 1: "Guess Who?" Pathology Rule-Out Game -->
+  <div id="modal-guesswho" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gw-title">
+    <div class="modal-card gw-modal">
+      <div class="modal-header">
+        <div>
+          <h2 id="gw-title" class="modal-title">Pathology “Guess Who?” — Rule-Out Trainer</h2>
+          <div style="font-size:13px; color:var(--text-muted);">
+            Ask high-yield subjective &amp; location questions to rule out differentials fast.
+          </div>
+        </div>
+        <button class="icon-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="guesswho-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Side-by-Side Compare -->
+  <div id="modal-compare" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmp-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="cmp-title" class="modal-title">Compare Recovery &amp; Conservative Timelines</h2>
+        <button class="icon-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="compare-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Printable Patient Take-Home Summary -->
+  <div id="modal-handout" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="handout-title">
+    <div class="modal-card">
+      <div class="modal-header no-print">
+        <h2 id="handout-title" class="modal-title">Patient Take-Home Timeline Summary</h2>
+        <button class="icon-close" aria-label="Close">&times;</button>
+      </div>
+      <div id="handout-body"></div>
+    </div>
+  </div>
+
+  <!-- Scripts (works both offline via file:// and over HTTP) -->
+  <script src="pixel-icons.js"></script>
+  <script src="data.js"></script>
+  <script src="clinical-extras.js"></script>
+  <script src="chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
