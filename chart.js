@@ -151,7 +151,7 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
         </g>
 
         <!-- Callout 2: BUST (Pain Spikes Back Up) -->
-        <g transform="translate(${Math.min(W - pad.right - 146, Math.max(pad.left + 8, bustX + 12))}, ${Math.max(pad.top + 48, bustY - 6)})">
+        <g transform="translate(${Math.min(W - pad.right - 146, Math.max(pad.left + 8, bustX + 20))}, ${Math.max(boomLoadY + 46, bustY + 8)})">
           <rect x="0" y="-12" width="142" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#FCA5A5" stroke-width="1.2" />
           <text x="8" y="-1" class="svg-relapse-badge">2. BUST: Flare-Up!</text>
           <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#7F1D1D;">Pain rebounds &amp; healing stalls</text>
