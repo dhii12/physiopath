@@ -678,3 +678,353 @@ window.PhysioApp.GUESS_WHO_QUESTIONS = [
     pearl: 'Pain radiating past the knee immediately flags lumbar radiculopathy over local hip/hamstring injury.'
   }
 ];
+
+
+/* ==========================================================================
+   Pain Maps for Extended 10 Core Physio Pathologies (20 Total)
+   ========================================================================== */
+Object.assign(window.PhysioApp.PAIN_MAPS, {
+  insertional_achilles: {
+    regionLabel: 'Posterior Calcaneus (Heel Bone)',
+    pointingRule: 'Patients point DIRECTLY onto the bony back of the heel (< 2 cm from insertion) — NOT higher up in the tendon belly!',
+    primaryZone: {
+      label: 'Calcaneal Enthesis (Back of Heel Bone)',
+      detail: 'Directly tender where the Achilles attaches onto the heel bone; irritated by stiff shoe counters and deep calf stretches.'
+    },
+    referralZone: 'Tightly localized to the posterior heel; may ache slightly into the distal tendon.',
+    differentials: [
+      { spot: '2–6 cm higher up in the narrow tendon belly', likely: 'Mid-Portion Achilles Tendinopathy', tip: 'Tolerates full-range heel drops well, unlike Insertional!' },
+      { spot: 'Underneath the heel (sole of foot)', likely: 'Plantar Fasciopathy', tip: 'Sharp first-step pain under the arch/heel.' }
+    ],
+    diagramType: 'ankle',
+    hotspots: [
+      { id: 'primary', x: 152, y: 134, r: 15, type: 'primary', label: 'Calcaneal Enthesis', desc: 'Primary site: compression-sensitive attachment. Keep heel raises on FLAT ground!' },
+      { id: 'mid', x: 148, y: 88, r: 14, type: 'diff', label: 'Mid-Portion (2–6 cm up)', desc: 'Rule-out: Mid-Portion Achilles (different rehab — tolerates step drops).' },
+      { id: 'plantar', x: 120, y: 158, r: 12, type: 'diff', label: 'Inferior Heel', desc: 'Rule-out: Plantar Fasciopathy.' }
+    ]
+  },
+  golfers_elbow: {
+    regionLabel: 'Medial Elbow & Inner Forearm',
+    pointingRule: '1-finger pinpoint on the bony inner elbow bump — always ask if pinky/ring fingers tingle!',
+    primaryZone: {
+      label: 'Medial Epicondyle (Flexor-Pronator Origin)',
+      detail: 'Tender directly on or just distal to the inner elbow bump; hurts with resisted wrist flexion/pronation and heavy pulling.'
+    },
+    referralZone: 'Often refers a dull ache down the inner forearm flexor muscles.',
+    differentials: [
+      { spot: 'Behind the inner bump + pinky/ring finger tingling', likely: 'Cubital Tunnel (Ulnar Nerve Irritation)', tip: 'Worse with prolonged elbow bending (phone/sleeping).' },
+      { spot: 'Deep joint-line pop in throwing athlete', likely: 'UCL (Medial Ligament) Sprain', tip: 'Valgus stress reproduces instability/pain.' }
+    ],
+    diagramType: 'elbow',
+    hotspots: [
+      { id: 'primary', x: 98, y: 82, r: 14, type: 'primary', label: 'Medial Epicondyle', desc: 'Primary site: flexor-pronator origin. Provoked by heavy pulling & golf swings.' },
+      { id: 'forearm', x: 124, y: 118, r: 14, type: 'referral', label: 'Inner Forearm Flexors', desc: 'Common referral zone down the flexor wad.' },
+      { id: 'ulnar', x: 82, y: 98, r: 12, type: 'diff', label: 'Cubital Tunnel (Behind Bump)', desc: 'Rule-out: Ulnar nerve irritation if 4th/5th fingers tingle!' }
+    ]
+  },
+  proximal_hamstring: {
+    regionLabel: 'Deep Buttock / Sit-Bone',
+    pointingRule: 'Patients point right under the sit-bone (ischial tuberosity) — sitting on hard chairs is the #1 clue!',
+    primaryZone: {
+      label: 'Ischial Tuberosity (Sit-Bone Attachment)',
+      detail: 'Deep localized buttock/gluteal-fold pain right on the sit-bone; flares with sitting, driving, and toe-touch stretching.'
+    },
+    referralZone: 'May ache down the upper posterior thigh, rarely past the knee.',
+    differentials: [
+      { spot: 'Bony outer hip (side-lying hurts)', likely: 'Gluteal Tendinopathy (GTPS)', tip: 'Lateral hip, not deep sit-bone.' },
+      { spot: 'Electric pain shooting below the knee into calf', likely: 'Lumbar Radiculopathy / Sciatica', tip: 'Screen lumbar spine and neural tension.' }
+    ],
+    diagramType: 'thigh',
+    hotspots: [
+      { id: 'primary', x: 118, y: 50, r: 15, type: 'primary', label: 'Sit-Bone (Ischial Tuberosity)', desc: 'Primary site: compression-sensitive! Stop toe-touch stretches & pad hard chairs.' },
+      { id: 'upper', x: 118, y: 98, r: 15, type: 'referral', label: 'Upper Posterior Thigh', desc: 'Common dull ache referral zone.' },
+      { id: 'sciatic', x: 144, y: 152, r: 13, type: 'diff', label: 'Below Knee / Calf', desc: 'Rule-out: Sciatic nerve / lumbar referral.' }
+    ]
+  },
+  de_quervain: {
+    regionLabel: 'Radial Wrist (Thumb Side)',
+    pointingRule: 'Pinpoint over the thumb-side wrist bump (radial styloid) — sharp lifting a mug or baby thumb-up!',
+    primaryZone: {
+      label: '1st Dorsal Compartment (Radial Styloid)',
+      detail: 'Tender directly along the thumb-side wrist bone; positive Finkelstein test.'
+    },
+    referralZone: 'Can ache up the thumb-side forearm or down toward the base of the thumb.',
+    differentials: [
+      { spot: 'Lower down at the fleshy base of the thumb palm-side', likely: '1st CMC (Thumb Base) Osteoarthritis', tip: 'Positive axial grind test; very common > 50yo.' },
+      { spot: '4–6 cm up the forearm with squeaking/crepitus', likely: 'Intersection Syndrome', tip: 'Higher up the dorsal forearm than De Quervain’s.' }
+    ],
+    diagramType: 'elbow',
+    hotspots: [
+      { id: 'primary', x: 134, y: 152, r: 15, type: 'primary', label: 'Radial Styloid (Thumb Side)', desc: 'Primary site: 1st dorsal compartment. Scoop palm-up instead of thumb-up!' },
+      { id: 'forearm', x: 116, y: 114, r: 13, type: 'diff', label: 'Mid-Forearm (Intersection)', desc: 'Rule-out: Intersection Syndrome (4–6 cm proximal to wrist).' }
+    ]
+  },
+  pfp: {
+    regionLabel: 'Diffuse Anterior Knee',
+    pointingRule: 'Patients rub their WHOLE PALM around/behind the kneecap — NOT 1-finger pinpoint on the tendon below!',
+    primaryZone: {
+      label: 'Peripatellar / Retropatellar Region',
+      detail: 'Diffuse ache around or behind the kneecap; flares on stairs, squats, hills, and prolonged sitting ("movie sign").'
+    },
+    referralZone: 'Stays diffuse around the front of the knee.',
+    differentials: [
+      { spot: 'Crisp 1-finger pinpoint directly at bottom tip of patella', likely: 'Patellar Tendinopathy', tip: 'Energy-storage tendon pain (jumping), not movie sign.' },
+      { spot: 'Inner or outer joint line with locking/catching', likely: 'Meniscal Tear', tip: 'Check twisting mechanism & joint effusion.' }
+    ],
+    diagramType: 'knee',
+    hotspots: [
+      { id: 'primary', x: 120, y: 78, r: 22, type: 'primary', label: 'Peripatellar (Whole Palm)', desc: 'Primary zone: diffuse front-knee ache. Responds to hip + quad strengthening.' },
+      { id: 'tendon', x: 120, y: 114, r: 11, type: 'diff', label: 'Inferior Pole (1-Finger)', desc: 'Rule-out: Patellar Tendinopathy (crisp pinpoint spot).' },
+      { id: 'meniscus', x: 88, y: 102, r: 11, type: 'diff', label: 'Medial Joint Line', desc: 'Rule-out: Meniscal / OA joint-line pain.' }
+    ]
+  },
+  frozen_shoulder: {
+    regionLabel: 'Deep Shoulder Capsule',
+    pointingRule: 'Deep, diffuse shoulder/outer-arm ache + >50% loss of PASSIVE external rotation = Frozen Shoulder!',
+    primaryZone: {
+      label: 'Deep Glenohumeral Joint & Lateral Deltoid',
+      detail: 'Deep aching around the whole shoulder joint, severe night pain in Freezing phase, and hard capsular block on passive rotation.'
+    },
+    referralZone: 'Often radiates down the outer upper arm toward the elbow.',
+    differentials: [
+      { spot: 'Painful arc overhead, but FULL passive rotation', likely: 'Rotator Cuff Tendinopathy (RCRSP)', tip: 'Checking passive ER separates these two in 5 seconds!' },
+      { spot: '1-finger pinpoint on top bump of shoulder', likely: 'AC Joint Pathology', tip: 'Localized strictly to the AC joint.' }
+    ],
+    diagramType: 'shoulder',
+    hotspots: [
+      { id: 'primary', x: 128, y: 88, r: 22, type: 'primary', label: 'Deep Joint Capsule', desc: 'Primary site: global capsular tightness blocking passive external rotation.' },
+      { id: 'referral', x: 138, y: 132, r: 15, type: 'referral', label: 'Outer Arm Referral', desc: 'Common deep aching referral down the upper arm.' },
+      { id: 'ac', x: 118, y: 54, r: 11, type: 'diff', label: 'AC Joint (Top)', desc: 'Rule-out: AC joint sprain/OA.' }
+    ]
+  },
+  knee_oa: {
+    regionLabel: 'Medial / Deep Knee Joint',
+    pointingRule: 'Often felt along the inner (medial) joint line or deep inside the knee with <30 min morning stiffness.',
+    primaryZone: {
+      label: 'Medial Joint Line / Deep Joint',
+      detail: 'Deep aching or stiffness after sitting/first thing in the morning that loosens up with gentle movement ("motion is lotion").'
+    },
+    referralZone: 'May ache diffusely around the knee joint.',
+    differentials: [
+      { spot: 'Lower inner knee (3–5 cm below joint line)', likely: 'Pes Anserinus Bursitis / Tendinopathy', tip: 'Tender lower down on the inner shin bone.' },
+      { spot: 'Front groin + stiff hip rotation referring to knee', likely: 'Hip Osteoarthritis Referral', tip: 'Always screen the hip joint in knee-pain patients > 50yo!' }
+    ],
+    diagramType: 'knee',
+    hotspots: [
+      { id: 'primary', x: 94, y: 102, r: 17, type: 'primary', label: 'Medial Joint Line', desc: 'Primary OA zone: thrives on progressive quad/hip strengthening.' },
+      { id: 'deep', x: 120, y: 88, r: 16, type: 'referral', label: 'Deep Joint Ache', desc: 'Diffuse joint stiffness that eases with gentle cycling/walking.' },
+      { id: 'pes', x: 96, y: 142, r: 12, type: 'diff', label: 'Pes Anserinus (Below Joint)', desc: 'Rule-out: Pes anserinus tenderness below the joint line.' }
+    ]
+  },
+  calf_strain: {
+    regionLabel: 'Posterior Calf (Gastroc / Soleus)',
+    pointingRule: 'High inner calf "pop" = Medial Gastroc; Lower deep tight calf = Soleus!',
+    primaryZone: {
+      label: 'Medial Gastrocnemius / Mid-Lower Soleus',
+      detail: 'Acute sharp grab in the upper-inner calf (gastroc) or insidious deep lower-calf tightening (soleus).'
+    },
+    referralZone: 'Stays within the posterior calf muscle belly.',
+    differentials: [
+      { spot: 'Narrow cord 2–6 cm above heel bone', likely: 'Achilles Tendinopathy / Rupture', tip: 'Always perform Thompson test if acute pop!' },
+      { spot: 'Diffuse warm, swollen, tender calf with NO tear', likely: 'DVT (Red Flag)', tip: 'Urgent medical screen if swollen/warm without sports trauma.' }
+    ],
+    diagramType: 'thigh',
+    hotspots: [
+      { id: 'primary', x: 112, y: 78, r: 18, type: 'primary', label: 'Medial Gastroc Belly', desc: 'Classic "tennis leg" sudden sharp pull site.' },
+      { id: 'soleus', x: 122, y: 132, r: 16, type: 'referral', label: 'Deep Lower Soleus', desc: 'Common runner’s soleus strain site — train bent-knee!' },
+      { id: 'achilles', x: 120, y: 168, r: 12, type: 'diff', label: 'Achilles Tendon', desc: 'Rule-out: Achilles tendinopathy or rupture.' }
+    ]
+  },
+  shin_splints: {
+    regionLabel: 'Posteromedial Shin (Tibia)',
+    pointingRule: 'Diffuse (>5 cm) inner shin soreness = MTSS; Pinpoint (<2 cm) + hop pain = suspect Stress Fracture!',
+    primaryZone: {
+      label: 'Distal 2/3 Posteromedial Tibial Border (> 5 cm)',
+      detail: 'Broad, diffuse aching along the inner edge of the shin bone that warms up early in a run and aches afterward.'
+    },
+    referralZone: 'Spreads along the inner lower shin border.',
+    differentials: [
+      { spot: 'Crisp 1-finger pinpoint (< 2 cm) on bone + night pain', likely: 'Tibial Stress Fracture (Red Flag!)', tip: 'Stop running immediately — needs medical imaging & offloading!' },
+      { spot: 'Outer-front fleshy shin muscle bursting tight during run', likely: 'Exertional Compartment Syndrome', tip: 'Tightness & foot numbness that stops 10 mins after stopping run.' }
+    ],
+    diagramType: 'thigh',
+    hotspots: [
+      { id: 'primary', x: 102, y: 122, r: 20, type: 'primary', label: 'Diffuse Inner Shin (>5 cm)', desc: 'Classic MTSS zone: deload impact & build soleus strength.' },
+      { id: 'stress', x: 108, y: 84, r: 11, type: 'diff', label: 'Pinpoint Bony Spot (<2 cm)', desc: 'Rule-out: Tibial Stress Fracture (especially if hop/night pain!).' }
+    ]
+  },
+  cervical_radic: {
+    regionLabel: 'Lower Neck, Shoulder Blade & Arm',
+    pointingRule: 'Neck pain often shows up FIRST at the medial shoulder blade before radiating down the arm!',
+    primaryZone: {
+      label: 'Lower Cervical Spine (C5–C7) -> Medial Scapula',
+      detail: 'Irritated cervical nerve root refers sharp or burning pain to the inner shoulder blade and down the arm/hand.'
+    },
+    referralZone: 'Follows C5 (outer arm), C6 (thumb/index), or C7 (middle finger) dermatomes.',
+    differentials: [
+      { spot: 'Outer upper arm ONLY (never below elbow) + painful arc', likely: 'Rotator Cuff Tendinopathy', tip: 'Pain traveling below the elbow strongly favors the neck!' },
+      { spot: 'Clumsy hands + unsteady walking + bilateral tingling', likely: 'Cervical Myelopathy (URGENT Red Flag)', tip: 'Requires prompt medical/surgical evaluation.' }
+    ],
+    diagramType: 'spine',
+    hotspots: [
+      { id: 'primary', x: 118, y: 44, r: 15, type: 'primary', label: 'Lower Cervical (C5–C7)', desc: 'Primary source level — watch for arm pain centralizing back up here!' },
+      { id: 'scapula', x: 140, y: 92, r: 16, type: 'referral', label: 'Medial Scapula & Arm', desc: 'Classic cervical nerve referral into shoulder blade and arm.' },
+      { id: 'myelo', x: 96, y: 66, r: 12, type: 'diff', label: 'Cord Screen (Myelopathy)', desc: 'Red Flag screen: clumsy hands or balance changes = urgent referral.' }
+    ]
+  }
+});
+
+
+/* ==========================================================================
+   Zebra Diagnoses (Rare Masqueraders — Quarantined Clinician Reference)
+   "When you hear hoofbeats, think horses, not zebras — but know the masqueraders!"
+   ========================================================================== */
+window.PhysioApp.ZEBRA_DIAGNOSES = [
+  {
+    id: 'femoral_neck_fx',
+    name: 'Femoral Neck Stress Fracture',
+    masqueradesAs: 'Gluteal Tendinopathy, Hip Flexor Strain, or Groin Pull',
+    prevalence: 'Rare (~1–5% of all stress fractures, high consequence!)',
+    clinchers: [
+      'Endurance runner, military recruit, or athlete with RED-S / sudden mileage spike.',
+      'Deep anterior groin or thigh ache that progressively worsens during weight-bearing and aches at night.',
+      'Pain on single-leg hop test, painful passive hip internal rotation, or positive Fulcrum test.'
+    ],
+    action: 'STOP loading immediately! Do not prescribe hip strengthening or stretching — refer urgently for MRI & medical/orthopedic management (tension-side fractures risk complete displacement).'
+  },
+  {
+    id: 'pancoast_tumor',
+    name: 'Pancoast Tumor (Apical Lung Tumor)',
+    masqueradesAs: 'Stubborn Rotator Cuff Tendinopathy or C8–T1 Cervical Radiculopathy',
+    prevalence: 'Rare (Classic non-MSK shoulder masquerader)',
+    clinchers: [
+      'Age > 50 with smoking history + relentless, deep, non-mechanical shoulder/medial-scapula pain.',
+      'Unrelieved by rest, worse at night, fails to respond to standard shoulder/neck loading.',
+      'May develop ulnar-sided arm/hand tingling, intrinsic hand wasting, or Horner’s syndrome (droopy eyelid, constricted pupil).'
+    ],
+    action: 'Urgent GP/medical referral for chest imaging (CXR/CT) — never keep treating a non-mechanical, worsening night-pain shoulder.'
+  },
+  {
+    id: 'axial_spa',
+    name: 'Axial Spondyloarthritis (Ankylosing Spondylitis)',
+    masqueradesAs: 'Chronic Mechanical Low Back Pain or Bilateral Achilles/Plantar Tendinopathy',
+    prevalence: 'Uncommon (~0.5–1% of population, often delayed 5–8 yrs in diagnosis!)',
+    clinchers: [
+      'Onset < 40 years old, insidious low back/alternating buttock pain lasting > 3 months.',
+      'Prolonged morning stiffness (> 45–60 mins) that IMPROVES with exercise and WORSENS with rest.',
+      'Often wakes patient in the second half of the night; dramatic relief with NSAIDs; history of uveitis, psoriasis, or IBD.'
+    ],
+    action: 'Refer to GP/Rheumatologist for inflammatory bloods (CRP/ESR/HLA-B27) and SIJ MRI — early biologic/medical care + movement transforms long-term outcomes.'
+  },
+  {
+    id: 'paes',
+    name: 'Popliteal Artery Entrapment Syndrome (PAES)',
+    masqueradesAs: 'Recurrent Calf Strain, Achilles Tendinopathy, or Shin Splints',
+    prevalence: 'Rare (Vascular claudication in young fit athletes)',
+    clinchers: [
+      'Young, muscular runner/cyclist with predictable deep calf cramping, heaviness, or cold/pale foot during exertion.',
+      'Symptoms vanish rapidly within minutes of stopping exercise, yet return reliably at the same intensity.',
+      'Normal strength/palpation at rest; diminished pedal pulse with forced plantarflexion/dorsiflexion.'
+    ],
+    action: 'Refer for vascular assessment (post-exercise ABI / Doppler ultrasound) rather than endlessly loading a "stubborn calf strain."'
+  },
+  {
+    id: 'parsonage_turner',
+    name: 'Parsonage-Turner Syndrome (Neuralgic Amyotrophy)',
+    masqueradesAs: 'Acute Rotator Cuff Tear or Cervical Radiculopathy',
+    prevalence: 'Rare (~1–3 per 100,000, often post-viral or post-vaccine)',
+    clinchers: [
+      'Sudden onset of severe, excruciating, non-mechanical shoulder/upper-arm pain lasting days to 2–3 weeks.',
+      'Classically: AS the severe pain subsides, profound painless muscle weakness & atrophy appear (often scapular winging via long thoracic nerve!).'
+    ],
+    action: 'Refer to GP/Neurology (EMG/nerve conduction confirmation); focus on gentle pacing, scapular protection, and gradual strengthening — recovery spans 12–24+ months.'
+  },
+  {
+    id: 'crps',
+    name: 'Complex Regional Pain Syndrome (CRPS)',
+    masqueradesAs: '“Slow-Healing” Lateral Ankle Sprain or Post-Cast Wrist Stiffness',
+    prevalence: 'Uncommon (~5–7% after distal radius fracture or severe sprain)',
+    clinchers: [
+      'Severe, burning, continuous pain wildly disproportionate to the original minor injury or healing timeline.',
+      'Budapest Criteria signs: allodynia (light touch/socks hurt), skin temperature or color asymmetry, abnormal sweating/swelling, shiny skin or altered nail/hair growth.'
+    ],
+    action: 'Early referral to pain specialist / multidisciplinary team + Graded Motor Imagery (GMI), gentle desensitization, and functional pacing — early recognition hugely improves prognosis.'
+  }
+];
+
+
+/* Pain Maps for Neural, Chronic & Vascular Conditions */
+Object.assign(window.PhysioApp.PAIN_MAPS, {
+  carpal_tunnel: {
+    regionLabel: 'Palmar Thumb, Index & Middle Fingers',
+    pointingRule: 'Thumb + Index + Middle + half of Ring finger tingling (sparing the pinky!) = classic Median Nerve map.',
+    primaryZone: {
+      label: 'Volar Wrist Crease -> Palmar Radial 3.5 Digits',
+      detail: 'Nocturnal numbness/tingling waking patients to shake their hand ("flick sign"); spares the little finger.'
+    },
+    referralZone: 'Can occasionally ache proximally up the anterior forearm.',
+    differentials: [
+      { spot: 'Pinky & half of ring finger tingling', likely: 'Ulnar Nerve (Cubital / Guyon’s Canal)', tip: 'Never median nerve if the pinky is numb!' },
+      { spot: 'Thumb-side wrist bone sharp pain (no numbness)', likely: 'De Quervain’s Tenosynovitis', tip: 'Mechanical tendon pain rather than nerve paresthesia.' }
+    ],
+    diagramType: 'elbow',
+    hotspots: [
+      { id: 'primary', x: 140, y: 162, r: 16, type: 'primary', label: 'Carpal Tunnel (Volar Wrist)', desc: 'Primary compression site: neutral night splint relieves nocturnal edema.' },
+      { id: 'forearm', x: 118, y: 120, r: 13, type: 'referral', label: 'Anterior Forearm Ache', desc: 'Occasional proximal aching referral.' }
+    ]
+  },
+  chronic_lbp: {
+    regionLabel: 'Lumbopelvic & Diffuse Back',
+    pointingRule: 'Often broader, fluctuating across the lower back/buttocks — focus on movement confidence & pacing rather than chasing 1 anatomical structure!',
+    primaryZone: {
+      label: 'Diffuse Lower Back / Belt-Line Region',
+      detail: 'Fluctuating ache often linked to stress, poor sleep, prolonged static posture, or boom-bust activity cycles.'
+    },
+    referralZone: 'May ache into the upper buttocks or thighs without true dermatomal numbness/weakness.',
+    differentials: [
+      { spot: 'Sharp electric shooting below knee + numbness/weakness', likely: 'Lumbar Radiculopathy (Disc/Nerve)', tip: 'Screen myotomes, reflexes, and straight-leg raise.' },
+      { spot: 'Age < 40, >45 min morning stiffness improving with exercise', likely: 'Axial Spondyloarthritis (Zebra!)', tip: 'Consider inflammatory back pain screen.' }
+    ],
+    diagramType: 'spine',
+    hotspots: [
+      { id: 'primary', x: 118, y: 66, r: 22, type: 'primary', label: 'Diffuse Lower Back', desc: 'Protected & sensitized zone: graded exposure + relaxed movement retrains the alarm.' },
+      { id: 'buttock', x: 126, y: 108, r: 15, type: 'referral', label: 'Upper Buttock Ache', desc: 'Common non-radicular somatic referral.' }
+    ]
+  },
+  pad_claudication: {
+    regionLabel: 'Posterior Calf (Exertional)',
+    pointingRule: 'Cramping calf pain during walking that vanishes within 2–5 mins of STANDING STILL = Vascular Claudication (PAD)!',
+    primaryZone: {
+      label: 'Posterior Calf Muscle Belly (Exertional Cramp)',
+      detail: 'Reproducible cramping/tightness after a predictable walking distance; clears rapidly when stopping.'
+    },
+    referralZone: 'May also affect buttock/thigh if higher aortoiliac narrowing.',
+    differentials: [
+      { spot: 'Leg heaviness that ONLY eases when SITTING or leaning forward', likely: 'Lumbar Spinal Stenosis (Neurogenic)', tip: 'Standing still does NOT relieve spinal stenosis; leaning on a shopping cart does!' },
+      { spot: 'Sudden sharp pop during sprint/sport', likely: 'Calf Muscle Strain', tip: 'Mechanical tear vs. predictable exertional vascular cramp.' }
+    ],
+    diagramType: 'thigh',
+    hotspots: [
+      { id: 'primary', x: 120, y: 112, r: 20, type: 'primary', label: 'Posterior Calf (Claudication)', desc: 'Primary ischemic cramp site: supervised walk-rest intervals grow collateral vessels!' },
+      { id: 'foot', x: 120, y: 168, r: 13, type: 'diff', label: 'Foot / Toes (Red Flag Check)', desc: 'Always check for cold/pale skin, pulses, or non-healing ulcers!' }
+    ]
+  },
+  venous_insufficiency: {
+    regionLabel: 'Lower Leg & Medial Ankle (Gaiter)',
+    pointingRule: 'Heavy, aching, swollen lower legs worsening through the day — check skin above the inner ankle (gaiter zone)!',
+    primaryZone: {
+      label: 'Distal Lower Leg & Medial Gaiter Area',
+      detail: 'Dependent swelling and dull heaviness worse after prolonged standing; improves with elevation, compression, and calf pumping.'
+    },
+    referralZone: 'Diffuse heaviness throughout the lower calf and ankle.',
+    differentials: [
+      { spot: 'Sudden NEW one-sided hot, red, swollen calf', likely: 'Acute DVT (URGENT Red Flag)', tip: 'Immediate medical referral before any exercise!' },
+      { spot: 'Cramping on walking that clears in 2 mins of standing', likely: 'Arterial PAD (Claudication)', tip: 'Check arterial pulses before recommending compression stockings!' }
+    ],
+    diagramType: 'ankle',
+    hotspots: [
+      { id: 'primary', x: 116, y: 116, r: 20, type: 'primary', label: 'Medial Gaiter & Ankle', desc: 'Primary venous stasis zone: calf-pump strength + ankle mobility improve return.' },
+      { id: 'calf', x: 126, y: 64, r: 16, type: 'referral', label: 'Calf Muscle Pump', desc: 'Your "second heart" — heel raises & walking squeeze fluid back up!' }
+    ]
+  }
+});
