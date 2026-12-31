@@ -3098,3 +3098,137 @@ select {
     flex-direction: column;
   }
 }
+
+/* ==========================================================================
+   Simplified, Calm Patient View Components (Zero Clutter / Zero Jargon)
+   ========================================================================== */
+.filter-tabs.is-patient-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 5px;
+}
+
+.filter-tabs.is-patient-filters .filter-tab {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  font-size: 11.8px;
+}
+
+.patient-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.patient-step-card {
+  border-radius: 14px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--border-med);
+  border-top: 5px solid var(--teal-700);
+  background: #ffffff;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.patient-step-card.s1 {
+  background: var(--symp-bg);
+  border-color: var(--symp-border);
+  border-top-color: #c85a39;
+}
+
+.patient-step-card.s2 {
+  background: var(--cons-bg);
+  border-color: var(--cons-border);
+  border-top-color: #c98a1c;
+}
+
+.patient-step-card.s3 {
+  background: var(--rem-bg);
+  border-color: var(--rem-border);
+  border-top-color: #167956;
+}
+
+.patient-step-kicker {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.patient-step-card.s1 .patient-step-kicker { color: var(--symp-fg); }
+.patient-step-card.s2 .patient-step-kicker { color: var(--cons-fg); }
+.patient-step-card.s3 .patient-step-kicker { color: var(--rem-fg); }
+
+.patient-step-big {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.18;
+}
+
+.patient-step-desc {
+  font-size: 13.5px;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.patient-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1.5px solid var(--border-light);
+}
+
+.patient-guide-grid {
+  display: grid;
+  grid-template-columns: 330px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.patient-guide-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.patient-rules-box {
+  background: var(--rem-bg);
+  border: 1.5px solid var(--rem-border);
+  border-left: 5px solid #167956;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.patient-rules-box h4 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--rem-fg);
+}
+
+.patient-rules-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.8px;
+  color: var(--text-primary);
+  line-height: 1.48;
+}
+
+@media (max-width: 960px) {
+  .patient-steps-grid,
+  .patient-controls-grid,
+  .patient-guide-grid {
+    grid-template-columns: 1fr;
+  }
+}

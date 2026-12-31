@@ -9,7 +9,8 @@
   const state = {
     view: 'home', // 'home' | 'explorer'
     mode: 'clinician', // 'clinician' | 'patient'
-    filter: 'all', // 'all' | 'tendinopathy' | 'acute' | 'neural' | 'chronic' | 'vascular'
+    filter: 'all', // clinician filter: 'all' | 'tendinopathy' | 'acute' | 'neural' | 'chronic' | 'vascular'
+    patientBodyGroup: 'all', // patient filter: 'all' | 'foot_leg' | 'knee_hip' | 'arm_shoulder' | 'back_neck'
     searchQuery: '',
     pathologyId: 'achilles',
     stage: 'dysrepair',
@@ -149,27 +150,137 @@
     return Number.isInteger(w) ? `${w}` : w.toFixed(1);
   }
 
-  // ---------- Sidebar Rendering (Alphabetical A-Z inside bounded vertical scroll) ----------
+  function getPatientCopy(p) {
+    const pf = (App.PATIENT_FRIENDLY && App.PATIENT_FRIENDLY[p.id]) || null;
+    if (pf) return pf;
+    return {
+      title: PATIENT_NAMES[p.id] || p.name,
+      shortName: PATIENT_NAMES[p.id] || p.shortName,
+      bodyGroup: 'foot_leg',
+      bodyLabel: p.region,
+      tagline: p.taglinePatient,
+      spotLabel: p.region,
+      spotDetail: p.taglinePatient,
+      stages: p.phases.map((ph) => ({ do: ph.allowed, avoid: ph.avoid }))
+    };
+  }
+
+  // ---------- Sidebar Rendering (Plain-English Body Groups in Patient View, A-Z Medical in Clinician View) ----------
   function renderSidebar() {
+    const isPatient = state.mode === 'patient';
     const listEl = document.getElementById('pathology-list');
+    const titleEl = document.querySelector('.sidebar-title');
+    const searchEl = document.getElementById('sidebar-search');
+    const tabsEl = document.querySelector('.sidebar .filter-tabs');
+
+    if (titleEl) {
+      titleEl.textContent = isPatient ? 'Find Your Injury or Ache' : 'Conditions Library (A–Z)';
+    }
+    if (searchEl) {
+      searchEl.placeholder = isPatient
+        ? 'Search (heel, knee, shoulder)...'
+        : 'Search (shin, PAD, carpal, hip)...';
+    }
+
+    // Swap filter tabs cleanly between Body Areas (Patient View) and Clinical Categories (Clinician View)
+    if (tabsEl) {
+      if (isPatient) {
+        tabsEl.className = 'filter-tabs is-patient-filters';
+        const groups = App.PATIENT_BODY_GROUPS || [{ id: 'all', label: 'All' }];
+        tabsEl.innerHTML = groups
+          .map(
+            (g) => `
+            <button class="filter-tab ${state.patientBodyGroup === g.id ? 'is-active' : ''}" data-body-group="${g.id}">
+              ${g.label}
+            </button>
+          `
+          )
+          .join('');
+        tabsEl.querySelectorAll('[data-body-group]').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.patientBodyGroup = tab.getAttribute('data-body-group');
+            renderSidebar();
+          });
+        });
+      } else {
+        tabsEl.className = 'filter-tabs filter-tabs-6';
+        const clinTabs = [
+          { id: 'all', label: 'All' },
+          { id: 'tendinopathy', label: 'Tendon' },
+          { id: 'acute', label: 'Acute' },
+          { id: 'neural', label: 'Neural' },
+          { id: 'chronic', label: 'Chronic' },
+          { id: 'vascular', label: 'Vascular' }
+        ];
+        tabsEl.innerHTML = clinTabs
+          .map(
+            (t) => `
+            <button class="filter-tab ${state.filter === t.id ? 'is-active' : ''}" data-filter="${t.id}">
+              ${t.label}
+            </button>
+          `
+          )
+          .join('');
+        tabsEl.querySelectorAll('[data-filter]').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            state.filter = tab.getAttribute('data-filter');
+            renderSidebar();
+          });
+        });
+      }
+    }
+
     const q = (state.searchQuery || '').toLowerCase().trim();
-    const items = getSortedPathologies().filter((p) => {
-      if (state.filter !== 'all' && p.category !== state.filter) return false;
+    const sorted = isPatient
+      ? [...App.PATHOLOGIES].sort((a, b) => getPatientCopy(a).shortName.localeCompare(getPatientCopy(b).shortName))
+      : getSortedPathologies();
+
+    const items = sorted.filter((p) => {
+      const pf = getPatientCopy(p);
+      if (isPatient) {
+        if (state.patientBodyGroup !== 'all' && pf.bodyGroup !== state.patientBodyGroup) return false;
+      } else {
+        if (state.filter !== 'all' && p.category !== state.filter) return false;
+      }
       if (q) {
-        const hay = `${p.name} ${p.shortName} ${p.region} ${p.category} ${PATIENT_NAMES[p.id] || ''}`.toLowerCase();
+        const hay = `${p.name} ${p.shortName} ${p.region} ${p.category} ${pf.title} ${pf.shortName} ${pf.bodyLabel}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
     if (items.length === 0) {
-      listEl.innerHTML = `<div style="padding:14px 10px; font-size:12.5px; color:var(--text-muted); text-align:center;">No matching conditions. Try another keyword or switch filter to All.</div>`;
+      listEl.innerHTML = `<div style="padding:14px 10px; font-size:12.5px; color:var(--text-muted); text-align:center;">${
+        isPatient
+          ? 'No matching aches found. Try another body part or tap All.'
+          : 'No matching conditions. Try another keyword or switch filter to All.'
+      }</div>`;
     } else {
       listEl.innerHTML = items
         .map((p) => {
           const isActive = p.id === state.pathologyId;
           const total = p.baseWeeks.symptomatic + p.baseWeeks.conservative + p.baseWeeks.remodeling;
           const iconKey = App.getRegionIconKey(p.region);
+          if (isPatient) {
+            const pf = getPatientCopy(p);
+            return `
+              <button class="path-item ${isActive ? 'is-active' : ''}" data-path-id="${p.id}">
+                <div class="path-item-lead">
+                  <div class="path-icon-box">${App.pxIcon(iconKey)}</div>
+                  <div style="flex:1; min-width:0;">
+                    <div class="path-item-top">
+                      <span class="path-item-name">${pf.shortName}</span>
+                    </div>
+                    <div class="path-item-meta">
+                      <span>${pf.bodyLabel}</span>
+                      <span>•</span>
+                      <span>~${total} wks</span>
+                    </div>
+                  </div>
+                </div>
+              </button>
+            `;
+          }
           const catBadge = getCategoryBadge(p.category);
           return `
             <button class="path-item ${isActive ? 'is-active' : ''}" data-path-id="${p.id}">
@@ -196,7 +307,7 @@
     // Hide Zebra Corner button in Patient View so patients aren't alarmed by rare masqueraders
     const zebraBtn = document.getElementById('open-zebras-btn');
     if (zebraBtn) {
-      zebraBtn.style.display = state.mode === 'patient' ? 'none' : 'flex';
+      zebraBtn.style.display = isPatient ? 'none' : 'flex';
     }
 
     listEl.querySelectorAll('.path-item').forEach((btn) => {
@@ -209,13 +320,9 @@
         }
         state.activeHotspotId = 'primary';
         const traj = App.calculateTrajectory(nextPath, state);
-        state.selectedWeek = traj.sympWks; // Land right on the "pain-free trap" milestone!
+        state.selectedWeek = isPatient ? Math.round(traj.sympWks) : traj.sympWks;
         renderAll();
       });
-    });
-
-    document.querySelectorAll('.filter-tab').forEach((tab) => {
-      tab.classList.toggle('is-active', tab.getAttribute('data-filter') === state.filter);
     });
   }
 
@@ -295,7 +402,7 @@
       `Wks ${fmtWks(traj.consEndWks)} – ${fmtWks(traj.totalWks)}`
     ];
 
-    const displayTitle = isPatient ? PATIENT_NAMES[p.id] || p.name : p.name;
+    const displayTitle = isPatient ? getPatientCopy(p).title : p.name;
     const catBadge = getCategoryBadge(p.category);
     const catFullLabel = {
       tendinopathy: 'Tendinopathy',
@@ -305,22 +412,262 @@
       vascular: 'Vascular (Physio Scope)'
     }[p.category] || catBadge.label;
 
-    stageEl.innerHTML = `
+    if (isPatient) {
+      const pf = getPatientCopy(p);
+      const dispWeek = Math.round(curMetrics.week);
+      const pSymp = Math.round(traj.sympWks);
+      const pCons = Math.round(traj.consWks);
+      const pConsEnd = Math.round(traj.consEndWks);
+      const pTotal = Math.round(traj.totalWks);
+      const patientPhaseRanges = [
+        `Wks 0–${pSymp}`,
+        `Wks ${pSymp}–${pConsEnd}`,
+        `Wks ${pConsEnd}–${pTotal}`
+      ];
+      stageEl.innerHTML = `
+        <!-- 1. SIMPLE PATIENT OVERVIEW & 3-STEP RECOVERY SUMMARY -->
+        <section class="card">
+          <div class="hero-header">
+            <div>
+              <div class="hero-badges">
+                <span class="badge-soft teal">${pf.bodyLabel}</span>
+                <span class="badge-soft">Everyday Recovery Guide</span>
+              </div>
+              <h1 class="hero-title">${pf.title}</h1>
+              <p class="hero-tagline">${pf.tagline}</p>
+            </div>
+            <button id="hero-print-sheet-btn" class="btn btn-primary" style="flex-shrink:0;" title="Open printable take-home sheet for ${pf.shortName}">
+              ${App.pxIcon('handout')}
+              <span>Print / Save My Plan</span>
+            </button>
+          </div>
+
+          <!-- 3 Big, Simple Journey Cards -->
+          <div class="patient-steps-grid">
+            <div class="patient-step-card s1">
+              <div class="patient-step-kicker">1. Pain Calms Down</div>
+              <div class="patient-step-big">First ${pSymp} wks</div>
+              <div class="patient-step-desc">Soreness and stiffness gradually settle as you calm things down.</div>
+            </div>
+            <div class="patient-step-card s2">
+              <div class="patient-step-kicker">2. Keep Going Safely</div>
+              <div class="patient-step-big">+${pCons} wks</div>
+              <div class="patient-step-desc">Pain fades around Week ${pSymp}, but you’re only <strong>~${traj.capAtPainFree}% rebuilt</strong> — keep going to Week ${pConsEnd}!</div>
+            </div>
+            <div class="patient-step-card s3">
+              <div class="patient-step-kicker">3. Back to Full Strength</div>
+              <div class="patient-step-big">~${pTotal} wks</div>
+              <div class="patient-step-desc">Healed, strong, and ready for full everyday life or sport.</div>
+            </div>
+          </div>
+
+          <!-- Only 2 Simple Personalization Questions -->
+          <div class="patient-controls-grid">
+            <div class="control-group">
+              <label class="ctrl-label">How long has this bothered you?</label>
+              <div class="seg-control">
+                <button class="seg-btn ${state.chronicity === 'acute' ? 'is-active' : ''}" data-patient-chron="acute">Just started</button>
+                <button class="seg-btn ${state.chronicity === 'subacute' ? 'is-active' : ''}" data-patient-chron="subacute">A few months</button>
+                <button class="seg-btn ${state.chronicity === 'chronic' ? 'is-active' : ''}" data-patient-chron="chronic">6+ months</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <label class="ctrl-label">What do you want to get back to?</label>
+              <div class="seg-control">
+                <button class="seg-btn ${state.demand === 'daily' ? 'is-active' : ''}" data-demand="daily">Everyday Life</button>
+                <button class="seg-btn ${state.demand === 'recreational' ? 'is-active' : ''}" data-demand="recreational">Gym / Sport</button>
+                <button class="seg-btn ${state.demand === 'high' ? 'is-active' : ''}" data-demand="high">High-Impact</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. SIMPLE VISUAL RECOVERY GRAPH -->
+        <section class="card">
+          <div class="chart-header">
+            <div>
+              <h2 class="section-heading">Why Feeling Better ≠ Fully Healed</h2>
+              <div class="chart-legend" style="margin-top:8px;">
+                <span class="legend-item"><i class="legend-line cap"></i> How Strong &amp; Healed It Is</span>
+                <span class="legend-item"><i class="legend-line pain"></i> How Sore It Feels</span>
+                ${
+                  state.showRelapse
+                    ? `<span class="legend-item"><i class="legend-line relapse"></i> Flare-Up If You Rush Back</span>`
+                    : ''
+                }
+              </div>
+            </div>
+
+            <button id="relapse-toggle-btn" class="relapse-toggle-btn ${state.showRelapse ? 'is-active' : ''}">
+              <span>${state.showRelapse ? '✓ Showing Flare-Up Example' : 'See What Happens If You Stop Too Early'}</span>
+            </button>
+          </div>
+
+          <div id="chart-container" class="chart-wrap"></div>
+
+          ${
+            state.showRelapse
+              ? `
+          <div class="boombust-explainer">
+            <div class="boombust-title">Why Stopping Too Early Causes Setbacks</div>
+            <div class="boombust-steps">
+              <div class="bb-step">
+                <strong>1. Feeling Better Early (~Wk ${fmtWks(traj.sympWks)})</strong>
+                <span>Pain drops almost to zero, so it feels safe to jump straight back to full sport — even though your body is only ~${traj.capAtPainFree}% rebuilt.</span>
+              </div>
+              <div class="bb-step">
+                <strong>2. Sudden Flare-Up (1–3 days later)</strong>
+                <span>Doing more than your healing tissue can handle makes soreness jump right back up.</span>
+              </div>
+              <div class="bb-step">
+                <strong>3. Extra Recovery Time</strong>
+                <span>Stopping and restarting slows down healing and can easily add <strong>4–8 extra weeks</strong> compared to staying steady!</span>
+              </div>
+            </div>
+          </div>
+          `
+              : ''
+          }
+
+          <!-- Simple Whole-Week Scrubber -->
+          <div class="scrubber-bar">
+            <div class="scrubber-input-wrap">
+              <label for="week-scrubber">
+                <span>Check Your Week</span>
+                <span id="scrubber-wk-label" style="font-family:var(--font-mono); color:var(--teal-800);">Week ${dispWeek} of ${Math.round(traj.totalWks)}</span>
+              </label>
+              <input id="week-scrubber" type="range" min="0" max="${Math.round(traj.totalWks)}" step="1" value="${dispWeek}" />
+            </div>
+            <div class="scrubber-readout">
+              <div class="readout-pill">
+                <span class="r-lbl">Soreness</span>
+                <span id="scrubber-vas-val" class="r-val" style="color:var(--symp-fg);">${painWords(curMetrics.vas)}</span>
+              </div>
+              <div class="readout-pill">
+                <span class="r-lbl">Strength Rebuilt</span>
+                <span id="scrubber-cap-val" class="r-val" style="color:var(--teal-700);">${curMetrics.capacity}%</span>
+              </div>
+              <div id="scrubber-phase-note" class="readout-phase">
+                ${
+                  curMetrics.phaseIndex === 0
+                    ? '<strong style="color:var(--text-primary);">Stage 1:</strong> Focus on calming soreness while keeping gentle movement going.'
+                    : curMetrics.phaseIndex === 1
+                    ? '<strong style="color:var(--text-primary);">Stage 2:</strong> Pain is low, but your body is still rebuilding — keep your exercises going!'
+                    : '<strong style="color:var(--text-primary);">Stage 3:</strong> Gradually return to full speed, strength, and activities you love.'
+                }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. SIMPLE 3-STEP DO / AVOID PLAN -->
+        <section class="card">
+          <div class="section-header-bar">
+            <h2 class="section-heading">What To Do At Each Stage</h2>
+            <span class="badge-soft teal">Simple 3-Step Plan</span>
+          </div>
+          <div class="phases-grid">
+            ${p.phases
+              .map((ph, idx) => {
+                const isCurrent = curMetrics.phaseIndex === idx;
+                const st = (pf.stages && pf.stages[idx]) || { do: ph.allowed, avoid: ph.avoid };
+                return `
+                  <div class="phase-card p${idx} ${isCurrent ? 'is-current' : ''}">
+                    <div class="phase-card-head">
+                      <span class="phase-wk-badge">${patientPhaseRanges[idx]}</span>
+                      ${isCurrent ? '<span class="badge-soft teal" style="font-size:10.5px;">Selected Week</span>' : ''}
+                    </div>
+                    <h3 class="phase-title">Stage ${idx + 1}: ${ph.patientTitle}</h3>
+                    <p class="phase-goal">${ph.patientGoal}</p>
+                    <div class="phase-meta-block">
+                      <div class="phase-meta-row"><span class="phase-meta-tag">Good To Do</span> ${st.do}</div>
+                      <div class="phase-meta-row is-avoid"><span class="phase-meta-tag">Hold Off On</span> ${st.avoid}</div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </section>
+
+        <!-- 4. WHERE IT HURTS, SIMPLE ANALOGY & 24-HOUR PAIN CHECK -->
+        <section class="card">
+          <div class="section-header-bar">
+            <h2 class="section-heading">Where It Usually Hurts &amp; How To Pace Yourself</h2>
+          </div>
+          <div class="patient-guide-grid">
+            ${
+              painMap
+                ? `
+              <div class="pain-map-visual">
+                ${App.renderPainMapSVG(painMap, 'primary', { mode: 'patient', patientSpotLabel: pf.spotLabel })}
+                <div class="hotspot-callout">
+                  <strong>Usual Sore Spot: ${pf.spotLabel}</strong>
+                  <span>${pf.spotDetail}</span>
+                </div>
+              </div>
+            `
+                : ''
+            }
+            <div class="patient-guide-right">
+              <div class="insight-box analogy has-head">
+                <div class="insight-box-head">
+                  ${App.pxIcon('bulb')}
+                  <h4>${p.analogyTitle}</h4>
+                </div>
+                <div class="insight-box-body">
+                  <p style="margin:0; font-size:14px; color:var(--text-primary); line-height:1.6;">${p.analogyPatient}</p>
+                </div>
+              </div>
+
+              <div class="insight-box has-head">
+                <div class="insight-box-head">
+                  ${App.pxIcon('shield')}
+                  <h4>Your 24-Hour Pain Traffic Light</h4>
+                </div>
+                <div class="insight-box-body">
+                  <div class="traffic-lights" style="margin-top:0;">
+                    <div class="tl-card green">
+                      <strong>Green (0–3/10)</strong>
+                      Safe zone! Mild soreness that settles within 24 hours is completely fine.
+                    </div>
+                    <div class="tl-card amber">
+                      <strong>Amber (4–5/10)</strong>
+                      Stay steady — don’t add extra weight or distance just yet.
+                    </div>
+                    <div class="tl-card red">
+                      <strong>Red (6+/10 or worse next morning)</strong>
+                      Too much too soon — dial activity back 20–30% for a few days.
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="patient-rules-box">
+                <h4>3 Simple Rules to Heal Smoothly</h4>
+                <ul class="patient-rules-list">
+                  <li><strong>Don’t stop when pain stops:</strong> keep your exercises going for the extra <strong>+${pCons} steady weeks</strong>.</li>
+                  <li><strong>Gentle strengthening beats total rest:</strong> guided movement is what actually rebuilds strong tissue.</li>
+                  <li><strong>Judge by the next morning:</strong> if you feel normal again 24 hours later, your body handled that activity well!</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    } else {
+      stageEl.innerHTML = `
       <!-- 1. HERO HEADER, KPI STRIP & TRAJECTORY MODIFIERS -->
       <section class="card">
         <div class="hero-header">
           <div>
             <div class="hero-badges">
               <span class="badge-soft teal">${p.region}</span>
-              ${
-                isPatient
-                  ? `<span class="badge-soft">Medical name: ${p.name}</span>`
-                  : `<span class="badge-soft">${catFullLabel}</span>
-                     <span class="badge-soft amber">Early-Return Relapse Risk: ${p.relapseRiskLevel}</span>`
-              }
+              <span class="badge-soft">${catFullLabel}</span>
+              <span class="badge-soft amber">Early-Return Relapse Risk: ${p.relapseRiskLevel}</span>
             </div>
             <h1 class="hero-title">${displayTitle}</h1>
-            <p class="hero-tagline">${isPatient ? p.taglinePatient : p.taglineClinician}</p>
+            <p class="hero-tagline">${p.taglineClinician}</p>
           </div>
           <button id="hero-print-sheet-btn" class="btn btn-primary" style="flex-shrink:0;" title="Open printable take-home sheet for ${p.shortName}">
             ${App.pxIcon('handout')}
@@ -706,13 +1053,15 @@
         }
       </section>
     `;
+    }
 
     // 60fps in-place update when dragging slider or scrubbing chart (NO DOM rebuild!)
     const updateScrubberLive = (week) => {
-      state.selectedWeek = week;
-      const m = App.sampleWeekMetrics(week, traj);
+      const targetWk = isPatient ? Math.round(week) : week;
+      state.selectedWeek = targetWk;
+      const m = App.sampleWeekMetrics(targetWk, traj);
       const chartContainer = document.getElementById('chart-container');
-      App.updateChartScrubber(chartContainer, week);
+      App.updateChartScrubber(chartContainer, targetWk);
 
       const wkLbl = document.getElementById('scrubber-wk-label');
       const vasEl = document.getElementById('scrubber-vas-val');
@@ -720,26 +1069,33 @@
       const phaseNote = document.getElementById('scrubber-phase-note');
       const sliderEl = document.getElementById('week-scrubber');
 
-      if (sliderEl && Math.abs(parseFloat(sliderEl.value) - week) > 0.05) {
-        sliderEl.value = week;
+      if (sliderEl && Math.abs(parseFloat(sliderEl.value) - targetWk) > 0.05) {
+        sliderEl.value = targetWk;
       }
-      if (wkLbl) wkLbl.textContent = `Week ${fmtWks(m.week)} / ${fmtWks(traj.totalWks)}`;
-      if (vasEl) vasEl.textContent = isPatient ? `${painWords(m.vas)} (${m.vas}/10)` : `${m.vas} / 10`;
-      if (capEl) capEl.textContent = `${m.capacity}%${isPatient ? ' strong' : ''}`;
+      if (wkLbl) {
+        wkLbl.textContent = isPatient
+          ? `Week ${Math.round(m.week)} of ${Math.round(traj.totalWks)}`
+          : `Week ${fmtWks(m.week)} / ${fmtWks(traj.totalWks)}`;
+      }
+      if (vasEl) vasEl.textContent = isPatient ? painWords(m.vas) : `${m.vas} / 10`;
+      if (capEl) capEl.textContent = `${m.capacity}%`;
       if (phaseNote) {
-        const msg =
-          m.phaseIndex === 0
-            ? isPatient
-              ? 'Focus on calming symptoms while keeping gentle strength moving.'
-              : 'Modulate irritability; monitor 24h pain response (≤ 3/10).'
-            : m.phaseIndex === 1
-            ? isPatient
-              ? 'Pain is low, but tissue is still rebuilding — stay conservative and keep loading!'
-              : 'High-risk asymptomatic window! Bridge the capacity gap before returning to peak load.'
-            : isPatient
-            ? 'Gradually return to full speed, power, and sport with maintenance strength.'
-            : 'Reintroduce high-velocity/energy-storage loads and objective RTS criteria.';
-        phaseNote.innerHTML = `<strong style="color:var(--text-primary);">${m.phaseLabel}:</strong> ${msg}`;
+        if (isPatient) {
+          phaseNote.innerHTML =
+            m.phaseIndex === 0
+              ? '<strong style="color:var(--text-primary);">Stage 1:</strong> Focus on calming soreness while keeping gentle movement going.'
+              : m.phaseIndex === 1
+              ? '<strong style="color:var(--text-primary);">Stage 2:</strong> Pain is low, but your body is still rebuilding — keep your exercises going!'
+              : '<strong style="color:var(--text-primary);">Stage 3:</strong> Gradually return to full speed, strength, and activities you love.';
+        } else {
+          const msg =
+            m.phaseIndex === 0
+              ? 'Modulate irritability; monitor 24h pain response (≤ 3/10).'
+              : m.phaseIndex === 1
+              ? 'High-risk asymptomatic window! Bridge the capacity gap before returning to peak load.'
+              : 'Reintroduce high-velocity/energy-storage loads and objective RTS criteria.';
+          phaseNote.innerHTML = `<strong style="color:var(--text-primary);">${m.phaseLabel}:</strong> ${msg}`;
+        }
       }
 
       stageEl.querySelectorAll('.phase-card').forEach((card, idx) => {
@@ -770,6 +1126,19 @@
         state.chronicity = btn.getAttribute('data-chron');
         const nextTraj = App.calculateTrajectory(p, state);
         state.selectedWeek = nextTraj.sympWks;
+        renderMainStage();
+      });
+    });
+
+    stageEl.querySelectorAll('[data-patient-chron]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-patient-chron');
+        state.chronicity = val;
+        if (p.supportsContinuum) {
+          state.stage = val === 'acute' ? 'reactive' : val === 'chronic' ? 'degenerative' : 'dysrepair';
+        }
+        const nextTraj = App.calculateTrajectory(p, state);
+        state.selectedWeek = Math.round(nextTraj.sympWks);
         renderMainStage();
       });
     });
@@ -818,19 +1187,21 @@
       });
     }
 
-    stageEl.querySelectorAll('.pain-hotspot').forEach((g) => {
-      const selectSpot = () => {
-        state.activeHotspotId = g.getAttribute('data-hotspot-id');
-        renderMainStage();
-      };
-      g.addEventListener('click', selectSpot);
-      g.addEventListener('keydown', (ev) => {
-        if (ev.key === 'Enter' || ev.key === ' ') {
-          ev.preventDefault();
-          selectSpot();
-        }
+    if (!isPatient) {
+      stageEl.querySelectorAll('.pain-hotspot').forEach((g) => {
+        const selectSpot = () => {
+          state.activeHotspotId = g.getAttribute('data-hotspot-id');
+          renderMainStage();
+        };
+        g.addEventListener('click', selectSpot);
+        g.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            selectSpot();
+          }
+        });
       });
-    });
+    }
   }
 
   // ---------- Compare Conditions Modal ----------
@@ -1706,17 +2077,17 @@
   // ---------- Printable Patient Take-Home Summary Modal ----------
   function renderHandoutModal() {
     const p = getPathology();
+    const pf = getPatientCopy(p);
     const traj = App.calculateTrajectory(p, state);
     const body = document.getElementById('handout-body');
-    const friendlyTitle = PATIENT_NAMES[p.id] || p.name;
+    const friendlyTitle = pf.title;
     const todayStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-    const painMap = App.PAIN_MAPS[p.id];
 
     body.innerHTML = `
       <div class="no-print handout-toolbar">
         <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1;">
-          <input id="handout-patient-name" class="gw-hard-input" style="min-width:170px; padding:7px 10px; font-size:13px;" type="text" placeholder="Patient name (optional)" />
-          <input id="handout-physio-note" class="gw-hard-input" style="min-width:220px; padding:7px 10px; font-size:13px;" type="text" placeholder="Custom physio note / exercises (optional)" />
+          <input id="handout-patient-name" class="gw-hard-input" style="min-width:170px; padding:7px 10px; font-size:13px;" type="text" placeholder="Your name (optional)" />
+          <input id="handout-physio-note" class="gw-hard-input" style="min-width:220px; padding:7px 10px; font-size:13px;" type="text" placeholder="Physio’s home exercise notes (optional)" />
         </div>
         <button id="print-handout-btn" class="btn btn-primary">
           ${App.pxIcon('handout')}
@@ -1728,38 +2099,33 @@
         <div class="handout-sheet-head">
           <div>
             <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--teal-700);">
-              PhysioPath · Patient Take-Home Recovery Sheet
+              PhysioPath · Personal Recovery Plan
             </div>
             <h3 style="margin:3px 0 2px; font-family:var(--font-serif); font-size:24px; color:var(--text-primary);">${friendlyTitle}</h3>
-            <div style="font-size:12.5px; color:var(--text-muted);">Clinical name: ${p.name} · ${p.region}</div>
+            <div style="font-size:12.5px; color:var(--text-muted);">${pf.bodyLabel} · Sometimes called: ${p.name}</div>
           </div>
           <div style="text-align:right; font-size:12.5px; color:var(--text-secondary);">
-            <div><strong>Patient:</strong> <span id="sheet-patient-name">________________</span></div>
+            <div><strong>Name:</strong> <span id="sheet-patient-name">________________</span></div>
             <div><strong>Date:</strong> ${todayStr}</div>
           </div>
         </div>
 
-        <!-- 4 Plain-English Timeline Numbers -->
-        <div class="kpi-grid" style="margin-top:0; margin-bottom:14px;">
-          <div class="kpi-card symp">
-            <div class="kpi-label">Step 1 · Sore &amp; Stiff</div>
-            <div class="kpi-value">Wks 0–${fmtWks(traj.sympWks)}</div>
-            <div class="kpi-sub">Pain gradually settles</div>
+        <!-- 3 Plain-English Timeline Numbers -->
+        <div class="patient-steps-grid" style="margin-top:0; margin-bottom:14px;">
+          <div class="patient-step-card s1" style="padding:11px 13px;">
+            <div class="patient-step-kicker">1. Pain Calms Down</div>
+            <div class="patient-step-big" style="font-size:19px;">First ${Math.round(traj.sympWks)} wks</div>
+            <div class="patient-step-desc" style="font-size:12px;">Soreness slowly settles</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">False Finish Line</div>
-            <div class="kpi-value">~Wk ${fmtWks(traj.sympWks)}</div>
-            <div class="kpi-sub">Only ~${traj.capAtPainFree}% rebuilt!</div>
+          <div class="patient-step-card s2" style="padding:11px 13px;">
+            <div class="patient-step-kicker">2. Keep Going Safely</div>
+            <div class="patient-step-big" style="font-size:19px;">+${Math.round(traj.consWks)} wks</div>
+            <div class="patient-step-desc" style="font-size:12px;">Only ~${traj.capAtPainFree}% rebuilt at Wk ${Math.round(traj.sympWks)} — stay steady to Wk ${Math.round(traj.consEndWks)}</div>
           </div>
-          <div class="kpi-card cons">
-            <div class="kpi-label">Step 2 · Play It Safe</div>
-            <div class="kpi-value">+${fmtWks(traj.consWks)} wks</div>
-            <div class="kpi-sub">Stay steady to Wk ${fmtWks(traj.consEndWks)}</div>
-          </div>
-          <div class="kpi-card rem">
-            <div class="kpi-label">Step 3 · Back to 100%</div>
-            <div class="kpi-value">${fmtWks(traj.totalWks)} wks</div>
-            <div class="kpi-sub">Full strength &amp; sport</div>
+          <div class="patient-step-card s3" style="padding:11px 13px;">
+            <div class="patient-step-kicker">3. Back to Full Strength</div>
+            <div class="patient-step-big" style="font-size:19px;">~${Math.round(traj.totalWks)} wks</div>
+            <div class="patient-step-desc" style="font-size:12px;">Strong &amp; ready for full activity</div>
           </div>
         </div>
 
@@ -1773,25 +2139,26 @@
             <h4 style="margin-bottom:5px;">24-Hour Pain Traffic Light</h4>
             <div style="font-size:12px; display:flex; flex-direction:column; gap:4px;">
               <div><strong style="color:var(--rem-fg);">● Green (0–3/10):</strong> Safe! Settles within 24 hrs.</div>
-              <div><strong style="color:var(--cons-fg);">● Amber (4–5/10):</strong> Hold steady — don’t add load yet.</div>
+              <div><strong style="color:var(--cons-fg);">● Amber (4–5/10):</strong> Stay steady — don’t add extra load yet.</div>
               <div><strong style="color:var(--danger-fg);">● Red (6+/10 or worse next AM):</strong> Dial back 20–30%.</div>
             </div>
-            ${painMap ? `<div style="margin-top:7px; padding-top:6px; border-top:1px dashed var(--border-med); font-size:11.5px; color:var(--text-secondary);"><strong>Typical spot:</strong> ${painMap.primaryZone.label}</div>` : ''}
+            <div style="margin-top:7px; padding-top:6px; border-top:1px dashed var(--border-med); font-size:11.5px; color:var(--text-secondary);"><strong>Usual sore spot:</strong> ${pf.spotLabel}</div>
           </div>
         </div>
 
-        <!-- 3-Stage Do / Avoid Roadmap -->
+        <!-- 3-Stage Plain-English Good To Do / Hold Off On Roadmap -->
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:14px;">
           ${p.phases
-            .map(
-              (ph, idx) => `
-              <div style="border:1px solid var(--border-light); border-radius:10px; padding:10px 11px; font-size:12px; background:var(--bg-canvas);">
-                <strong style="color:var(--teal-800); display:block; margin-bottom:4px;">Stage ${idx + 1}: ${ph.patientTitle}</strong>
-                <div style="margin-bottom:4px;"><strong>Do:</strong> ${ph.allowed}</div>
-                <div><strong>Avoid:</strong> ${ph.avoid}</div>
-              </div>
-            `
-            )
+            .map((ph, idx) => {
+              const st = (pf.stages && pf.stages[idx]) || { do: ph.allowed, avoid: ph.avoid };
+              return `
+                <div style="border:1px solid var(--border-light); border-radius:10px; padding:10px 11px; font-size:12px; background:var(--bg-canvas);">
+                  <strong style="color:var(--teal-800); display:block; margin-bottom:4px;">Stage ${idx + 1}: ${ph.patientTitle}</strong>
+                  <div style="margin-bottom:4px;"><strong>Good To Do:</strong> ${st.do}</div>
+                  <div><strong>Hold Off On:</strong> ${st.avoid}</div>
+                </div>
+              `;
+            })
             .join('')}
         </div>
 
@@ -2063,6 +2430,7 @@
   // ---------- Master Render ----------
   function renderAll() {
     const isHome = state.view === 'home';
+    const isPatientExplorer = !isHome && state.mode === 'patient';
     const homeEl = document.getElementById('home-landing');
     const expEl = document.getElementById('explorer-shell');
     const navHomeBtn = document.getElementById('nav-home-btn');
@@ -2070,6 +2438,17 @@
     if (homeEl) homeEl.style.display = isHome ? 'flex' : 'none';
     if (expEl) expEl.style.display = isHome ? 'none' : 'grid';
     if (navHomeBtn) navHomeBtn.classList.toggle('is-active', isHome);
+
+    // Simplify header tools in Patient View (hide Clinician-only Guess Who & Compare!)
+    const gwBtn = document.getElementById('open-guesswho-btn');
+    const cmpBtn = document.getElementById('open-compare-btn');
+    const handBtn = document.getElementById('open-handout-btn');
+    if (gwBtn) gwBtn.style.display = isPatientExplorer ? 'none' : 'inline-flex';
+    if (cmpBtn) cmpBtn.style.display = isPatientExplorer ? 'none' : 'inline-flex';
+    if (handBtn) {
+      const labelSpan = handBtn.querySelector('span:last-child');
+      if (labelSpan) labelSpan.textContent = isPatientExplorer ? 'Print / Save Plan' : 'Patient Handout';
+    }
 
     document.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.classList.toggle('is-active', !isHome && btn.getAttribute('data-mode') === state.mode);

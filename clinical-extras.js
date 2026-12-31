@@ -2466,3 +2466,355 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
     ]
   }
 });
+
+/* ==========================================================================
+   Plain-English Patient View Copy (Zero Medical Jargon)
+   Common everyday names, simple body-part groups, plain sore-spot notes &
+   easy-to-follow "Good To Do" / "Hold Off On" stage tips for all 24 conditions
+   ========================================================================== */
+window.PhysioApp.PATIENT_BODY_GROUPS = [
+  { id: 'all', label: 'All' },
+  { id: 'foot_leg', label: 'Foot & Leg' },
+  { id: 'knee_hip', label: 'Knee & Hip' },
+  { id: 'arm_shoulder', label: 'Arm & Shoulder' },
+  { id: 'back_neck', label: 'Back & Neck' }
+];
+
+window.PhysioApp.PATIENT_FRIENDLY = {
+  achilles: {
+    title: 'Achilles Tendon Pain',
+    shortName: 'Achilles Tendon Pain',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Back of Ankle',
+    tagline: 'Morning stiffness eases first — getting your tendon strong enough for running and jumping takes a few extra months.',
+    spotLabel: 'Back of Ankle Tendon',
+    spotDetail: 'Usually feels tender or slightly thickened along the cord at the back of your ankle, a little above your heel bone.',
+    stages: [
+      { do: 'Comfortable daily walking, slow calf raises (seated or standing), cycling, or swimming.', avoid: 'Hill sprints, jumping, hanging deep calf stretches off a step, or complete bed rest.' },
+      { do: 'Slow weighted single-leg calf raises, brisk walks, and gentle walk-jog intervals later on.', avoid: 'Running two days in a row, sudden big jumps in distance, or stopping exercises because pain faded.' },
+      { do: 'Gradually building running, skipping, and full sport while keeping 2 weekly strength sessions.', avoid: 'Stacking hard speed running and heavy calf workouts on the exact same day.' }
+    ]
+  },
+  insertional_achilles: {
+    title: 'Back-of-Heel Tendon Pain',
+    shortName: 'Back-of-Heel Pain',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Back of Heel',
+    tagline: 'Sore right on the bony back of your heel — heals much better when you avoid hanging your heel off a step.',
+    spotLabel: 'Back of Heel Bone',
+    spotDetail: 'Felt right where the Achilles attaches to the back of your heel bone — often rubbed by stiff shoe backs.',
+    stages: [
+      { do: 'Flat-floor calf raises (never dropping your heel below the floor), cycling, small heel lifts in shoes, and soft-backed shoes.', avoid: 'Calf stretching, dropping your heels off a step, hard shoe backs, and uphill running.' },
+      { do: 'Weighted single-leg calf raises on flat ground, brisk flat walks, and easy flat walk-jogging later on.', avoid: 'Steep hills, completely flat unsupportive sandals, and deep ankle stretches.' },
+      { do: 'Full running, court or field sports, and gradually adding hills back in.', avoid: 'Hard hill sprints on back-to-back days.' }
+    ]
+  },
+  patellar: {
+    title: 'Jumper’s Knee',
+    shortName: 'Jumper’s Knee',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Front of Knee',
+    tagline: 'Often feels stiff at first, warms up while moving, and then aches more the next morning.',
+    spotLabel: 'Just Below Kneecap',
+    spotDetail: 'A small pinpoint sore spot right at the bottom tip of your kneecap — sharpest when jumping, landing, or taking stairs.',
+    stages: [
+      { do: 'Gentle wall-sits or held squats, cycling with a higher seat, and strengthening your hips and calves.', avoid: 'Repeated jumping and landing, deep lunges, or sitting with bent knees for hours without moving.' },
+      { do: 'Slow, steady leg presses and squats, straight-line jogging later on, and hip/calf strengthening.', avoid: 'Weekend tournaments, jumping on back-to-back days, or testing your max jump height.' },
+      { do: 'Gradually returning to basketball, volleyball, or running with rest days between hard jumping days.', avoid: 'Heavy jumping sessions two days in a row — your tendon needs 2–3 days to rebuild after big impact.' }
+    ]
+  },
+  pfp: {
+    title: 'Runner’s Knee',
+    shortName: 'Runner’s Knee',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Around Kneecap',
+    tagline: 'A broad ache around or behind the kneecap on stairs, squats, or after sitting — hip and thigh strength fixes it.',
+    spotLabel: 'Around the Kneecap',
+    spotDetail: 'A spread-out ache around or behind the front of your kneecap rather than one tiny pinpoint spot.',
+    stages: [
+      { do: 'Flat walking, cycling with a higher seat, glute bridges, side-lying leg lifts, and shallow mini-squats.', avoid: 'Steep downhill running, deep painful lunges, or sitting cramped in one spot for hours.' },
+      { do: 'Stronger squats and step-downs, gym leg strengthening, and easy flat walk-jog intervals.', avoid: 'Jumping straight into steep downhill trails or doubling your weekly running distance.' },
+      { do: 'Full running, hiking, squats, and sport.', avoid: 'Stopping your leg and hip exercises completely as soon as the ache disappears.' }
+    ]
+  },
+  tennis_elbow: {
+    title: 'Tennis Elbow',
+    shortName: 'Tennis Elbow',
+    bodyGroup: 'arm_shoulder',
+    bodyLabel: 'Outer Elbow',
+    tagline: 'Pain with gripping and pouring settles first — full forearm strength for heavy tools or sport takes a few months.',
+    spotLabel: 'Outer Elbow Bump',
+    spotDetail: 'Sore right on the bony bump on the outside of your elbow, sometimes aching a little way down the back of your forearm.',
+    stages: [
+      { do: 'Lifting things palm-up instead of palm-down, comfortable desk setup, and gentle wrist strengthening holds.', avoid: 'Wringing out cloths, heavy palm-down lifting, hard forearm stretching, and repetitive hammering.' },
+      { do: 'Slow light-dumbbell wrist lifts, gentle resistance-band exercises, and shoulder strengthening.', avoid: 'All-day gardening, heavy pull-ups, or jumping straight into full tennis matches.' },
+      { do: 'Gradually returning to gym lifting, tennis or pickleball, and manual trade tasks.', avoid: 'Sudden 3-hour weekend bursts after weeks off.' }
+    ]
+  },
+  golfers_elbow: {
+    title: 'Golfer’s Elbow',
+    shortName: 'Golfer’s Elbow',
+    bodyGroup: 'arm_shoulder',
+    bodyLabel: 'Inner Elbow',
+    tagline: 'Everyday gripping calms down first — heavy pulling, climbing, and golf swings take extra weeks of strengthening.',
+    spotLabel: 'Inner Elbow Bump',
+    spotDetail: 'Sore right on the bony bump on the inside of your elbow, sometimes spreading down the inner forearm.',
+    stages: [
+      { do: 'Carrying bags with thumbs pointing up, gentle wrist strengthening holds, and staying active with lower-body exercise.', avoid: 'Heavy pull-ups, hard climbing grips, full-power golf swings, and aggressive stretching.' },
+      { do: 'Slow light-weight wrist curls, controlled rowing exercises, and light chipping or putting.', avoid: 'Hitting 100 range balls in one go or max-effort pull-ups.' },
+      { do: 'Full golf, climbing, and gym lifting built up steadily week by week.', avoid: 'Sudden big jumps in driving-range balls or climbing hours.' }
+    ]
+  },
+  rotator_cuff: {
+    title: 'Shoulder Tendon Pain',
+    shortName: 'Shoulder Tendon Pain',
+    bodyGroup: 'arm_shoulder',
+    bodyLabel: 'Outer Shoulder',
+    tagline: 'Night aching and reaching twinges ease first — overhead strength and endurance build back over a few months.',
+    spotLabel: 'Outer Upper Arm',
+    spotDetail: 'Even though the tendon sits at the top of the joint, most people feel the ache down the outer side of the upper arm.',
+    stages: [
+      { do: 'Hugging a pillow to support your arm in bed, gentle band shoulder exercises at your side, and easy upper-back movement.', avoid: 'Sleeping directly on the sore shoulder, repetitive overhead painting/reaching, and heavy bench dips.' },
+      { do: 'Light dumbbell or cable shoulder exercises, rowing, and gradually lifting arms higher overhead.', avoid: 'Jumping straight back to heavy overhead pressing, pull-ups, or long swimming sessions.' },
+      { do: 'Full gym workouts, swimming, racquet sports, and throwing built up gradually.', avoid: 'Sudden big spikes in overhead work after time off.' }
+    ]
+  },
+  frozen_shoulder: {
+    title: 'Frozen Shoulder',
+    shortName: 'Frozen Shoulder',
+    bodyGroup: 'arm_shoulder',
+    bodyLabel: 'Deep Shoulder',
+    tagline: 'A slow, temporary stiff-shoulder cycle that genuinely thaws out — gentle daily movement beats forcing painful stretches.',
+    spotLabel: 'Deep Shoulder Joint',
+    spotDetail: 'Feels like a deep ache inside the shoulder and down the outer upper arm, with noticeable stiffness reaching overhead or behind your back.',
+    stages: [
+      { do: 'Gentle arm swings, pillow support for better sleep, light comfortable stretches, and walking.', avoid: 'Forcing your arm into harsh stretches that leave it throbbing for hours.' },
+      { do: 'Gentle daily stretches (mild pull only, held 20–30 seconds), light band exercises, and using the arm for everyday tasks.', avoid: 'Skipping daily gentle movement or expecting stiffness to vanish overnight.' },
+      { do: 'Rebuilding full overhead reach, gym strength, swimming, and sport.', avoid: 'Jumping straight into heavy overhead lifting before your strength catches up.' }
+    ]
+  },
+  gluteal: {
+    title: 'Outer Hip Pain',
+    shortName: 'Outer Hip Pain',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Outer Hip',
+    tagline: 'Pain lying on your side or climbing stairs settles nicely once you stop pinching the outer hip and build hip strength.',
+    spotLabel: 'Bony Outer Hip',
+    spotDetail: 'Tender right over the bony bump on the side of your hip, and can sometimes ache down the outside of your thigh.',
+    stages: [
+      { do: 'Short-stride flat walking, sleeping with a pillow between your knees, glute bridges, and gentle hip holds.', avoid: 'Crossing your legs, standing with your weight slumped onto one hip, lying on the sore side, or crossing-leg hip stretches.' },
+      { do: 'Side-stepping with a light band, controlled step-ups, split squats, and brisk flat walking.', avoid: 'Going back to deep cross-body hip stretches or sudden steep hill hikes.' },
+      { do: 'Full walking, hiking, running, and lower-body gym workouts.', avoid: 'Sudden steep uphill spikes or letting your feet cross over the midline when running.' }
+    ]
+  },
+  proximal_hamstring: {
+    title: 'Sit-Bone / High Hamstring Pain',
+    shortName: 'Sit-Bone Pain',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Deep Buttock',
+    tagline: 'A deep ache under the sit-bone on hard chairs or hills — improves steadily once you stop deep hamstring stretching.',
+    spotLabel: 'Under the Sit-Bone',
+    spotDetail: 'Felt deep right at the bottom crease of your buttock (your sit-bone), especially on hard chairs or car seats.',
+    stages: [
+      { do: 'Flat walking, sitting on a cushion or taking standing breaks, lying-down glute bridges, and gentle leg curls.', avoid: 'Toe-touch hamstring stretches, deep lunges, long drives without breaks, and steep uphill running.' },
+      { do: 'Stronger single-leg bridges, slow controlled hip-hinge lifts, and easy flat jogging.', avoid: 'Steep hills, all-out sprinting, or bouncy stretching.' },
+      { do: 'Full running, hills, yoga, gym, and sport.', avoid: 'Jumping straight back into deep forward-fold stretches before it feels ready.' }
+    ]
+  },
+  plantar: {
+    title: 'Heel & Arch Pain (Plantar Fasciitis)',
+    shortName: 'Heel & Arch Pain',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Bottom of Heel',
+    tagline: 'Sharp first steps out of bed ease first — standing all day and running take a few more weeks of steady arch strengthening.',
+    spotLabel: 'Bottom Inner Heel',
+    spotDetail: 'Sharp soreness right under the inner edge of your heel bone, sometimes aching forward into your arch.',
+    stages: [
+      { do: 'Wearing supportive cushioned shoes even indoors, cycling or swimming, and gentle toe/arch stretches before stepping out of bed.', avoid: 'Walking barefoot on hard tiles or wood floors, standing still for hours, and flat thin flip-flops.' },
+      { do: 'Slow single-leg heel raises with a rolled towel under your toes (every second day), longer walks, and foot-arch exercises.', avoid: 'Going barefoot all day or jumping straight back into long runs.' },
+      { do: 'Gradually building running, full work shifts on your feet, and full sport.', avoid: 'Suddenly switching to very flat or minimalist shoes overnight.' }
+    ]
+  },
+  de_quervain: {
+    title: 'Thumb & Wrist Pain',
+    shortName: 'Thumb & Wrist Pain',
+    bodyGroup: 'arm_shoulder',
+    bodyLabel: 'Thumb-Side Wrist',
+    tagline: 'Sharp thumb-side wrist pain lifting a baby or mug settles well with simple lifting tweaks and gradual wrist strength.',
+    spotLabel: 'Thumb Side of Wrist',
+    spotDetail: 'Tender right over the wrist bone on the thumb side — flares when lifting objects thumb-side up.',
+    stages: [
+      { do: 'Scooping objects up with your palms facing up, gentle pain-free thumb movements, and light thumb holds.', avoid: 'Heavy thumb-up lifting, constant one-handed phone scrolling, and wringing out wet towels.' },
+      { do: 'Light band thumb strengthening, slow wrist lifts, and gradually returning to gym or racquet grip.', avoid: 'Abruptly stopping your easy lifting habits for all-day gardening or heavy weights.' },
+      { do: 'Full lifting, childcare, gym, and sport.', avoid: 'Long repetitive thumb bursts without short breaks.' }
+    ]
+  },
+  ankle_sprain: {
+    title: 'Rolled Ankle Sprain',
+    shortName: 'Rolled Ankle Sprain',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Outer Ankle',
+    tagline: 'Swelling and walking pain fade in a couple of weeks — balance and ligament strength take 2–3 months so it won’t roll again.',
+    spotLabel: 'Front-Outer Ankle',
+    spotDetail: 'Sore and swollen just in front of and below the outer ankle bone; bruising can slowly drift down the outer foot.',
+    stages: [
+      { do: 'Comfortable walking (with light support if needed), gentle ankle circles, knee-to-wall stretches, and stationary cycling.', avoid: 'Keeping the ankle completely stiff for weeks, or yanking it forcefully inward.' },
+      { do: 'Single-leg balance drills, light band ankle strengthening, calf raises, and straight-line jogging.', avoid: 'Pickup basketball/soccer or uneven rocky trails without a brace yet.' },
+      { do: 'Quick direction changes, hopping, and full sport (often taped or braced at first).', avoid: 'Jumping back into fast cutting sports before your balance feels solid on one leg.' }
+    ]
+  },
+  hamstring: {
+    title: 'Pulled Hamstring',
+    shortName: 'Pulled Hamstring',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Back of Thigh',
+    tagline: 'Everyday walking feels fine fast (2–3 weeks), but full-speed sprinting needs 6–9 weeks so it doesn’t pull again.',
+    spotLabel: 'Back of Mid-Thigh',
+    spotDetail: 'Felt as a sore spot in the middle of the back of your thigh where the muscle fibers pulled.',
+    stages: [
+      { do: 'Pain-free walking, gentle glute bridges, light heel digs into the floor, and easy stationary cycling.', avoid: 'Hard toe-touch stretching, sudden sprints, or testing a big kick.' },
+      { do: 'Slow controlled hamstring strengthening (like bridges and hip hinges) and gradually faster straight runs.', avoid: 'All-out 100% sprints or explosive kicking before building up your running speed first.' },
+      { do: 'Full-speed sprinting, kicking, and full match play.', avoid: 'Skipping weekly hamstring strength and speed maintenance once you are back playing.' }
+    ]
+  },
+  calf_strain: {
+    title: 'Pulled Calf Muscle',
+    shortName: 'Pulled Calf Muscle',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Back of Lower Leg',
+    tagline: 'Walking feels normal quickly (2–3 weeks), but push-off power and sprinting take 6–9 weeks to heal fully.',
+    spotLabel: 'Back of Calf',
+    spotDetail: 'Sore either in the upper inner calf (a sudden sharp grab) or deeper and lower down in the calf.',
+    stages: [
+      { do: 'Walking comfortably (a small heel pad helps early on), gentle ankle pumps, light calf holds, and cycling.', avoid: 'Hard calf stretching in week 1, hopping, or testing a quick sprint.' },
+      { do: 'Standing and seated single-leg calf raises, brisk walking, and light flat walk-jog intervals.', avoid: 'Explosive court sprints or running two days in a row.' },
+      { do: 'Full running, hopping, sprinting, and return to tennis, soccer, or basketball.', avoid: 'Jumping into explosive games before hopping on one leg feels strong and comfortable.' }
+    ]
+  },
+  shin_splints: {
+    title: 'Shin Splints',
+    shortName: 'Shin Splints',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Inner Shin',
+    tagline: 'Inner shin soreness calms down in a few weeks — ease back into running slowly so it doesn’t turn into a stress fracture.',
+    spotLabel: 'Inner Edge of Shin',
+    spotDetail: 'A broad, spread-out ache along the lower inner edge of your shin bone — usually warms up early in a run and aches afterward.',
+    stages: [
+      { do: 'Keeping fit with cycling, swimming, or elliptical, plus strong seated and standing calf raises.', avoid: 'Pushing through shin pain while running or doing hard-surface jumping.' },
+      { do: 'Every-other-day walk-jog intervals, strong calf and hip exercises, and well-cushioned running shoes.', avoid: 'Running on back-to-back days, jumping weekly mileage fast, or racing too soon.' },
+      { do: 'Full running distance, faster paces, and race preparation.', avoid: 'Worn-out shoes, under-eating for your training, or sudden hard track sessions.' }
+    ]
+  },
+  acl: {
+    title: 'ACL Knee Surgery Rehab',
+    shortName: 'ACL Knee Rehab',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Inside Knee',
+    tagline: 'Your knee often feels "normal" around month 3 — but the new ligament is still remodeling for 9–12 months!',
+    spotLabel: 'Inside the Knee Joint',
+    spotDetail: 'Deep inside the center of the knee joint, often with mild general stiffness around the front of the knee early on.',
+    stages: [
+      { do: 'Gentle straightening exercises, waking up the thigh muscles, stationary cycling, mini-squats, and walking as guided.', avoid: 'Walking with a bent-knee limp, twisting, jumping, or letting knee swelling flare up.' },
+      { do: 'Steady gym leg strengthening (squats, leg press, leg curls), cycling/pool, and straight-line running once cleared.', avoid: 'Early twisting, pivoting, contact sports, or "just shooting around" on a court.' },
+      { do: 'Gradual agility drills, non-contact practice, and full sport once strength and timing milestones (9+ months) are met.', avoid: 'Returning to competitive sport based only on the calendar without checking leg strength first.' }
+    ]
+  },
+  knee_oa: {
+    title: 'Knee Arthritis & Stiffness',
+    shortName: 'Knee Arthritis',
+    bodyGroup: 'knee_hip',
+    bodyLabel: 'Knee Joint',
+    tagline: 'Motion is lotion! Flare-ups settle in weeks — 3 months of steady leg strength makes everyday knees feel much smoother.',
+    spotLabel: 'Inner / Deep Knee',
+    spotDetail: 'Deep aching or morning stiffness (usually under 30 minutes) around the inner side or center of the knee that loosens as you move.',
+    stages: [
+      { do: 'Stationary cycling, paced flat walking, chair sit-to-stands, pool exercise, and gentle glute bridges.', avoid: 'Staying in bed resting all day, or tackling a steep hilly hike right in the middle of a flare.' },
+      { do: 'Progressive gym or home leg strengthening, longer walks, and gradual stairs or gentle hills.', avoid: 'Quitting your leg exercises the moment the flare calms down.' },
+      { do: 'Staying active with walking, cycling, travel, and hobbies using smart pacing.', avoid: 'Long inactive stretches followed by sudden extreme weekend workouts.' }
+    ]
+  },
+  lumbar_disc: {
+    title: 'Pinched Back Nerve (Sciatica)',
+    shortName: 'Sciatica / Back Nerve',
+    bodyGroup: 'back_neck',
+    bodyLabel: 'Lower Back & Leg',
+    tagline: 'Sharp shooting back and leg pain usually calms down over 6–12 weeks — steady movement helps nerves settle safely.',
+    spotLabel: 'Lower Back & Leg Path',
+    spotDetail: 'Starts in the lower back and often shoots down through the buttock and past the knee into the calf or foot.',
+    stages: [
+      { do: 'Short frequent walks, comfortable relief positions, and gentle core and hip activation.', avoid: 'Long slouched sitting, heavy bending first thing in the morning, or staying stuck in bed all day.' },
+      { do: 'Gradual gym strengthening, comfortable lifting practice, and building up sitting and driving time.', avoid: 'Jumping straight back to heavy deadlifts or hours of nonstop yard work.' },
+      { do: 'Full gym training, running, physical work, and sport.', avoid: 'Doing almost nothing all week and then overdoing it all on Saturday.' }
+    ]
+  },
+  cervical_radic: {
+    title: 'Pinched Neck Nerve',
+    shortName: 'Pinched Neck Nerve',
+    bodyGroup: 'back_neck',
+    bodyLabel: 'Neck, Shoulder Blade & Arm',
+    tagline: 'Sharp neck, shoulder-blade, or arm pain settles well over 6–12 weeks — upper-back and neck strength keeps it away.',
+    spotLabel: 'Lower Neck -> Arm',
+    spotDetail: 'Often starts as a sharp ache near the lower neck or inner shoulder blade and can travel down into the arm or fingers.',
+    stages: [
+      { do: 'Short frequent walks, raising your screen to eye height, gentle chin nods, and easy upper-back movement.', avoid: 'Staring down at your phone or laptop for long stretches, or forcing harsh neck stretches into arm pain.' },
+      { do: 'Light band rowing exercises, upper-back strengthening, gentle neck exercises, and gradual gym return.', avoid: 'Jumping straight into heavy shoulder shrugs, overhead lifting, or 8-hour hunched laptop sessions.' },
+      { do: 'Full gym, sport, driving, and work.', avoid: 'Sitting frozen in one desk posture for hours without short movement breaks.' }
+    ]
+  },
+  carpal_tunnel: {
+    title: 'Carpal Tunnel (Tingling Hand)',
+    shortName: 'Carpal Tunnel',
+    bodyGroup: 'arm_shoulder',
+    bodyLabel: 'Wrist & Hand',
+    tagline: 'Night-time tingling in your thumb, index, and middle fingers settles nicely with a wrist splint and simple wrist habits.',
+    spotLabel: 'Palm Side of Wrist',
+    spotDetail: 'Pressure right at the palm-side wrist crease causes tingling in the thumb, index, and middle fingers (usually sparing the little finger).',
+    stages: [
+      { do: 'Wearing a straight wrist splint at night, gentle finger stretches, and keeping wrists straight while typing.', avoid: 'Sleeping with curled wrists tucked under your chin, tight gripping, or heavy vibrating power tools.' },
+      { do: 'Gradually returning to full desk work, padded cycling gloves, and light gym gripping.', avoid: 'Stopping your night wrist splint the very first week tingling fades.' },
+      { do: 'Full work, gym, cycling, and everyday hand hobbies.', avoid: 'Ignoring tingling if it starts waking you up again — restarting your splint early helps fast.' }
+    ]
+  },
+  chronic_lbp: {
+    title: 'Long-Term Lower Back Pain',
+    shortName: 'Long-Term Back Pain',
+    bodyGroup: 'back_neck',
+    bodyLabel: 'Lower Back',
+    tagline: 'Long-standing pain is like an over-sensitive alarm — steady, relaxed movement retrains your back to feel safe and strong.',
+    spotLabel: 'Lower Back Belt-Line',
+    spotDetail: 'A broader fluctuating ache across the lower back or upper buttocks that often rises and falls with stress, sleep, or busy days.',
+    stages: [
+      { do: 'Daily comfortable walking, relaxed breathing, gentle back movement, and enjoyable low-stress activities.', avoid: 'Pushing until exhausted on "good days" and crashing for 3 days afterward.' },
+      { do: 'Practicing relaxed bending, light squats, carrying groceries comfortably, swimming, or cycling.', avoid: 'Panicking that a short 1-day flare means new damage — small ups and downs are normal.' },
+      { do: 'Enjoying all your normal work, fitness, and life activities with confidence.', avoid: 'Holding your back stiffly or avoiding normal bending out of fear.' }
+    ]
+  },
+  pad_claudication: {
+    title: 'Walking Calf Cramp (Leg Circulation)',
+    shortName: 'Walking Calf Cramp',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Back of Calf',
+    tagline: 'Calf cramping on walks that disappears in 2–5 minutes of standing still — regular walk-rest intervals actually grow new blood vessels!',
+    spotLabel: 'Back of Calf Muscle',
+    spotDetail: 'A tight cramp in the calf muscle that reliably shows up after walking a set distance and quickly eases once you stop.',
+    stages: [
+      { do: 'Walk until moderate calf cramping starts, pause 2–5 minutes until it clears completely, then repeat (3x/week), plus daily foot checks.', avoid: 'Walking barefoot (to protect your feet from cuts) and smoking (which slows new circulation).' },
+      { do: 'Slightly longer walk-rest sessions, brisker pacing, and simple leg strengthening twice a week.', avoid: 'Stopping your walking routine once errands feel easier — regular walks keep the circulation gains.' },
+      { do: 'Longer walks, travel, cycling, and active daily life with 3–4 brisk walks each week.', avoid: 'Ignoring new foot sores, pain in your toes at night, or suddenly cold/pale toes.' }
+    ]
+  },
+  venous_insufficiency: {
+    title: 'Heavy or Swollen Lower Legs',
+    shortName: 'Heavy / Swollen Legs',
+    bodyGroup: 'foot_leg',
+    bodyLabel: 'Lower Leg & Ankle',
+    tagline: 'Achy, swollen lower legs by evening — your calf muscles act like a "second heart" pumping fluid back up every time you walk!',
+    spotLabel: 'Inner Lower Leg & Ankle',
+    spotDetail: 'Heaviness and swelling gather around the lower calf and inner ankle by the end of the day, easing when you put your feet up.',
+    stages: [
+      { do: 'Frequent ankle pumps, short 10–15 minute walks, propping legs up for breaks, and wearing prescribed compression socks.', avoid: 'Standing or sitting completely still for hours without pumping your ankles.' },
+      { do: 'Standing and seated heel raises, cycling, swimming (water pressure helps!), and longer brisk walks.', avoid: 'Skipping movement breaks on long flights, drives, or desk days.' },
+      { do: 'Regular walking, swimming, and gym exercise with quick ankle pumps on long travel days.', avoid: 'Long stretches of standing motionless without moving your calves.' }
+    ]
+  }
+};

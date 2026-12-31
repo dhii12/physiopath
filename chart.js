@@ -79,9 +79,12 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
   const curM = window.PhysioApp.sampleWeekMetrics(curW, traj);
   const curX = xScale(curW);
 
-  const sympLabel = mode === 'patient' ? 'Symptomatic' : 'Phase 1: Symptomatic';
-  const consLabel = mode === 'patient' ? `Stay Conservative (+${consWks}w)` : `Conservative Buffer (+${consWks}w)`;
-  const remLabel = mode === 'patient' ? 'Full Recovery' : 'Remodeling / Peak';
+  const isPatient = mode === 'patient';
+  const sympDisp = isPatient ? Math.round(sympWks) : sympWks;
+  const consDisp = isPatient ? Math.round(consWks) : consWks;
+  const sympLabel = isPatient ? '1. Pain Calms Down' : 'Phase 1: Symptomatic';
+  const consLabel = isPatient ? `2. Stay Steady (+${consDisp}w)` : `Conservative Buffer (+${consWks}w)`;
+  const remLabel = isPatient ? '3. Back to 100%' : 'Remodeling / Peak';
 
   const svgHTML = `
     <svg id="trajectory-svg" viewBox="0 0 ${W} ${H}" class="trajectory-svg" role="img" aria-label="Recovery trajectory showing pain resolution versus true tissue capacity over weeks">
@@ -146,15 +149,15 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
         <!-- Callout 1: BOOM (Load > Capacity) -->
         <g transform="translate(${Math.min(W - pad.right - 165, boomX + 14)}, ${boomLoadY + 12})">
           <rect x="0" y="-12" width="158" height="28" rx="6" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.2" />
-          <text x="8" y="-1" class="svg-relapse-badge">1. BOOM: Activity ~90%</text>
-          <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#991B1B;">Exceeds ~${boomM.capacity}% tissue capacity!</text>
+          <text x="8" y="-1" class="svg-relapse-badge">${isPatient ? '1. TOO MUCH TOO SOON' : '1. BOOM: Activity ~90%'}</text>
+          <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#991B1B;">${isPatient ? `Over your ~${boomM.capacity}% rebuilt strength!` : `Exceeds ~${boomM.capacity}% tissue capacity!`}</text>
         </g>
 
         <!-- Callout 2: BUST (Pain Spikes Back Up) -->
         <g transform="translate(${Math.min(W - pad.right - 146, Math.max(pad.left + 8, bustX + 20))}, ${Math.max(boomLoadY + 46, bustY + 8)})">
           <rect x="0" y="-12" width="142" height="28" rx="6" fill="#FFFFFF" fill-opacity="0.95" stroke="#FCA5A5" stroke-width="1.2" />
-          <text x="8" y="-1" class="svg-relapse-badge">2. BUST: Flare-Up!</text>
-          <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#7F1D1D;">Pain rebounds &amp; healing stalls</text>
+          <text x="8" y="-1" class="svg-relapse-badge">${isPatient ? '2. FLARE-UP!' : '2. BUST: Flare-Up!'}</text>
+          <text x="8" y="11" style="font-size:9.5px; font-weight:600; fill:#7F1D1D;">${isPatient ? 'Soreness jumps back up' : 'Pain rebounds &amp; healing stalls'}</text>
         </g>
       `
           : ''
@@ -165,9 +168,9 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
       <circle cx="${xSymp}" cy="${yScale(10)}" r="4.5" fill="#FFFFFF" stroke="#C86D51" stroke-width="2.5" />
       <circle cx="${xSymp}" cy="${yScale(capAtPainFree)}" r="4.5" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.5" />
       <g transform="translate(${Math.min(xCons - 12, xSymp + 10)}, ${yScale((10 + capAtPainFree) / 2)})">
-        <rect x="0" y="-13" width="128" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.92" stroke="#F5DFAF" stroke-width="1.2" />
-        <text x="8" y="-1" class="svg-gap-title">Pain fades (~Wk ${sympWks})</text>
-        <text x="8" y="10" class="svg-gap-sub">Tissue only ~${capAtPainFree}% ready</text>
+        <rect x="0" y="-13" width="132" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.94" stroke="#E0B75D" stroke-width="1.3" />
+        <text x="8" y="-1" class="svg-gap-title">${isPatient ? `Pain eases (~Wk ${sympDisp})` : `Pain fades (~Wk ${sympWks})`}</text>
+        <text x="8" y="10" class="svg-gap-sub">${isPatient ? `Only ~${capAtPainFree}% rebuilt!` : `Tissue only ~${capAtPainFree}% ready`}</text>
       </g>
 
       <!-- X-Axis Ticks & Label -->
@@ -180,8 +183,8 @@ window.PhysioApp.renderTrajectoryChart = function (container, traj, options) {
           `;
         })
         .join('')}
-      <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" class="svg-axis-caption">Recovery Timeline (Weeks) — Click or drag anywhere to inspect</text>
-      <text x="16" y="${pad.top + plotH / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + plotH / 2})" class="svg-axis-caption">Capacity &amp; Pain (%)</text>
+      <text x="${pad.left + plotW / 2}" y="${H - 8}" text-anchor="middle" class="svg-axis-caption">${isPatient ? 'Weeks of Recovery — tap or slide below to explore' : 'Recovery Timeline (Weeks) — Click or drag anywhere to inspect'}</text>
+      <text x="16" y="${pad.top + plotH / 2}" text-anchor="middle" transform="rotate(-90 16 ${pad.top + plotH / 2})" class="svg-axis-caption">${isPatient ? 'Strength vs. Soreness (%)' : 'Capacity &amp; Pain (%)'}</text>
 
       <!-- Interactive Scrubber Line & Active Dots -->
       <line id="scrubber-line" x1="${curX}" y1="${pad.top}" x2="${curX}" y2="${pad.top + plotH}" stroke="#1E293B" stroke-width="1.6" opacity="0.75" />
@@ -268,8 +271,12 @@ window.PhysioApp.updateChartScrubber = function (container, week) {
 
 /**
  * Renders an interactive medical-atlas anatomical plate (320x240) with clickable clinical hotspots
+ * In Patient View, shows only the primary sore spot with a plain-English label (hiding scary rule-out diffs)
  */
-window.PhysioApp.renderPainMapSVG = function (painMap, activeHotspotId) {
+window.PhysioApp.renderPainMapSVG = function (painMap, activeHotspotId, options) {
+  const opts = options || {};
+  const isPatient = opts.mode === 'patient';
+
   const plateMap = {
     ankle: 'ankle',
     foot: 'foot',
@@ -297,12 +304,19 @@ window.PhysioApp.renderPainMapSVG = function (painMap, activeHotspotId) {
     diff: { fill: '#0D6E66', ring: '#9BD5C9', stroke: '#FFFFFF' }
   };
 
+  // In Patient View, keep it calm and uncluttered: show ONLY the primary sore spot
+  const visibleHotspots = isPatient
+    ? painMap.hotspots
+        .filter((h) => h.type === 'primary')
+        .map((h) => ({ ...h, label: opts.patientSpotLabel || h.label }))
+    : painMap.hotspots;
+
   const activeSpot =
-    painMap.hotspots.find((h) => h.id === activeHotspotId) || painMap.hotspots[0];
+    visibleHotspots.find((h) => h.id === activeHotspotId) || visibleHotspots[0];
 
   // Render non-active hotspots first, then active hotspot on top so its ring/tag is never occluded
   const ordered = [
-    ...painMap.hotspots.filter((h) => h.id !== (activeSpot && activeSpot.id)),
+    ...visibleHotspots.filter((h) => h.id !== (activeSpot && activeSpot.id)),
     ...(activeSpot ? [activeSpot] : [])
   ];
 
@@ -315,7 +329,7 @@ window.PhysioApp.renderPainMapSVG = function (painMap, activeHotspotId) {
       const dotR = isSelected ? 7.2 : 5.6;
 
       return `
-        <g class="pain-hotspot ${isSelected ? 'is-active' : ''}" data-hotspot-id="${h.id}" role="button" tabindex="0" aria-label="${h.label}">
+        <g class="pain-hotspot ${isSelected ? 'is-active' : ''}" data-hotspot-id="${h.id}" ${isPatient ? '' : 'role="button" tabindex="0"'} aria-label="${h.label}" style="cursor:${isPatient ? 'default' : 'pointer'};">
           <title>${h.label}</title>
           <circle class="hotspot-halo" cx="${h.x}" cy="${h.y}" r="${outerR}" fill="${c.ring}" fill-opacity="${isSelected ? '0.42' : '0.32'}" stroke="${c.fill}" stroke-width="${isSelected ? '1.8' : '1.1'}" stroke-opacity="${isSelected ? '0.85' : '0.45'}" />
           <circle cx="${h.x}" cy="${h.y}" r="${dotR}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2" filter="url(#pinShadow)" />
