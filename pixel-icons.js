@@ -156,17 +156,24 @@ window.PhysioApp.PIXEL_ICONS = {
       <rect x="11" y="18" width="10" height="4.5" rx="2" fill="#FDF1EC" stroke="#C86D51" stroke-width="1.8"/>
       <path d="M21.5 20.5C24 22.5 24.5 25 23.5 28" stroke="#D99B26" stroke-width="2.2" stroke-linecap="round"/>
     </svg>
+  `,
+  wrist: `
+    <svg class="px-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <path d="M10 27V17L8 12.5C7.4 11.2 8.8 10 10 11L12 13.5V7.5C12 6.5 13.5 6.5 13.5 7.5V12.5V6.5C13.5 5.5 15.2 5.5 15.2 6.5V12.5V7C15.2 6 17 6 17 7V12.5V8.5C17 7.5 18.8 7.5 18.8 8.5V16.5C18.8 20 17.5 22 17 24V27H10Z" fill="#E6F4F1" stroke="#0F766E" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="11.5" cy="21" r="2.6" fill="#C86D51"/>
+    </svg>
   `
 };
 
 window.PhysioApp.getRegionIconKey = function (regionOrId) {
   const s = (regionOrId || '').toLowerCase();
-  if (s.includes('elbow') || s.includes('forearm') || s.includes('radial')) return 'elbow';
-  if (s.includes('shoulder') || s.includes('cuff') || s.includes('frozen')) return 'shoulder';
-  if (s.includes('knee') || s.includes('patell') || s.includes('acl') || s.includes('pfp')) return 'knee';
-  if (s.includes('hip') || s.includes('glute') || s.includes('pelvis')) return 'hip';
+  if (s.includes('wrist') || s.includes('hand') || s.includes('carpal') || s.includes('quervain')) return 'wrist';
+  if (s.includes('elbow') || s.includes('forearm') || s.includes('radial') || s.includes('cubital')) return 'elbow';
+  if (s.includes('shoulder') || s.includes('cuff') || s.includes('frozen') || s.includes('ac joint') || s.includes('biceps')) return 'shoulder';
+  if (s.includes('knee') || s.includes('patell') || s.includes('acl') || s.includes('pfp') || s.includes('menisc') || s.includes('itb')) return 'knee';
+  if (s.includes('hip') || s.includes('glute') || s.includes('pelvis') || s.includes('groin') || s.includes('femoral')) return 'hip';
   if (s.includes('thigh') || s.includes('hamstring')) return 'thigh';
-  if (s.includes('spine') || s.includes('lumbar') || s.includes('disc')) return 'spine';
+  if (s.includes('spine') || s.includes('lumbar') || s.includes('disc') || s.includes('cervical') || s.includes('neck') || s.includes('back') || s.includes('stenosis') || s.includes('spa')) return 'spine';
   return 'foot';
 };
 
@@ -322,6 +329,162 @@ window.PhysioApp.GUESS_WHO_ART = {
       <rect x="21" y="31" width="20" height="8" rx="3" fill="#C86D51"/>
       <path d="M42 35C46 39 48 44 45 50L48 56" stroke="#DC2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="43" cy="35" r="4" fill="#D99B26"/>
+    </svg>
+  `,
+  ac_joint: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M10 18C18 15 28 15 38 19C46 22.5 50 30 49 41L47.5 58H35V38L13 40L10 18Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M14 21L38 19" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="38" cy="18.5" r="9.5" fill="#DC2626" fill-opacity="0.22"/>
+      <circle cx="38" cy="18.5" r="4.5" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  lhb_tendon: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M10 18C18 15 28 15 38 19C46 22.5 50 30 49 41L47.5 58H35V38L13 40L10 18Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M32 25V46" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="31" r="9" fill="#C86D51" fill-opacity="0.25"/>
+      <circle cx="32" cy="31" r="4.5" fill="#C86D51" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  cervical_radic: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F5F3FF"/>
+      <rect x="20" y="8" width="16" height="6.5" rx="2.5" fill="#6D28D9"/>
+      <rect x="20" y="17" width="16" height="6.5" rx="2.5" fill="#7C3AED"/>
+      <rect x="20" y="26" width="16" height="6.5" rx="2.5" fill="#C86D51"/>
+      <path d="M36 29C44 33 49 40 48 54" stroke="#DC2626" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3"/>
+      <circle cx="37" cy="29" r="4.5" fill="#D99B26" stroke="#FFFFFF" stroke-width="1.5"/>
+    </svg>
+  `,
+  shoulder_instab: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M10 18C18 15 28 15 38 19C46 22.5 50 30 49 41L47.5 58H35V38L13 40L10 18Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="36" cy="30" r="9" fill="#FFFFFF" stroke="#4338CA" stroke-width="2" stroke-dasharray="3 2"/>
+      <path d="M32 30H44M40 26L44 30L40 34" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  `,
+  meniscal_tear: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M21 6H43L41 28C42.5 33 42 39 40 45L39 58H25L24 45C22 39 21.5 33 23 28L21 6Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M23 34H41" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="24" cy="34" r="8.5" fill="#DC2626" fill-opacity="0.22"/>
+      <circle cx="24" cy="34" r="4.2" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  knee_oa: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#FEF9EC"/>
+      <path d="M21 6H43L41 28C42.5 33 42 39 40 45L39 58H25L24 45C22 39 21.5 33 23 28L21 6Z" fill="#E8DFCE" stroke="#8C7756" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="32" cy="33" r="11" fill="#B97A1B" fill-opacity="0.22"/>
+      <path d="M24 33H40" stroke="#9C6514" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 3"/>
+    </svg>
+  `,
+  itb_syndrome: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M21 6H43L41 28C42.5 33 42 39 40 45L39 58H25L24 45C22 39 21.5 33 23 28L21 6Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M42 10L41 36" stroke="#0F766E" stroke-width="3.2" stroke-linecap="round"/>
+      <circle cx="41.5" cy="30" r="8.5" fill="#C86D51" fill-opacity="0.25"/>
+      <circle cx="41.5" cy="30" r="4.2" fill="#C86D51" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  shin_splints: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M22 6H42C43 24 41 42 38 58H26C23 42 21 24 22 6Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <rect x="23" y="24" width="6" height="24" rx="3" fill="#C86D51" fill-opacity="0.35" stroke="#C86D51" stroke-width="2"/>
+    </svg>
+  `,
+  pad_claudication: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#FFF1F2"/>
+      <path d="M22 6H42C43 24 41 42 38 58H26C23 42 21 24 22 6Z" fill="#F3D9DC" stroke="#9F5560" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M32 10V54" stroke="#BE123C" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="34" r="8.5" fill="#BE123C" fill-opacity="0.22"/>
+      <path d="M29 34H35" stroke="#BE123C" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  `,
+  proximal_hamstring: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M21 6H43C44 24 42 42 39 58H25C22 42 20 24 21 6Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="32" cy="16" r="9.5" fill="#C86D51" fill-opacity="0.26"/>
+      <circle cx="32" cy="16" r="4.5" fill="#C86D51" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  femoral_neck_fx: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#FEF2F2"/>
+      <path d="M14 10H50C53 21 54 30 52 39L49 58H36L34 38H30L28 58H15L12 39C10 30 11 21 14 10Z" fill="#F3D8D8" stroke="#A65E5E" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M36 22L43 29L38 33L44 39" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="40" cy="29" r="10" fill="#DC2626" fill-opacity="0.16"/>
+    </svg>
+  `,
+  golfers_elbow: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M16 8H28L30 29L48 54L35 58L22 36C19.5 31 17.5 22 16 8Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="31" cy="29" r="9" fill="#C86D51" fill-opacity="0.24"/>
+      <circle cx="31" cy="29" r="4.5" fill="#C86D51" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  de_quervain: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <path d="M22 56V36L16 26C14.5 23.5 18 21 20.5 23L25 28V14C25 11.5 29 11.5 29 14V25V12C29 9.5 33 9.5 33 12V25V13C33 10.5 37 10.5 37 13V26V16C37 13.5 41 13.5 41 16V34C41 42 38 46 37 50V56H22Z" fill="#DCE6E0" stroke="#7A948A" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="22" cy="40" r="9" fill="#C86D51" fill-opacity="0.26"/>
+      <circle cx="22" cy="40" r="4.5" fill="#C86D51" stroke="#FFFFFF" stroke-width="2"/>
+    </svg>
+  `,
+  carpal_tunnel: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F5F3FF"/>
+      <path d="M22 56V36L16 26C14.5 23.5 18 21 20.5 23L25 28V14C25 11.5 29 11.5 29 14V25V12C29 9.5 33 9.5 33 12V25V13C33 10.5 37 10.5 37 13V26V16C37 13.5 41 13.5 41 16V34C41 42 38 46 37 50V56H22Z" fill="#E4DCF5" stroke="#7C5FB3" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="30" cy="42" r="8.5" fill="#7C3AED" fill-opacity="0.25"/>
+      <circle cx="30" cy="42" r="4.2" fill="#7C3AED" stroke="#FFFFFF" stroke-width="2"/>
+      <path d="M27 21V15M31 20V13" stroke="#7C3AED" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+  `,
+  cubital_tunnel: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F5F3FF"/>
+      <path d="M16 8H28L30 29L48 54L35 58L22 36C19.5 31 17.5 22 16 8Z" fill="#E4DCF5" stroke="#7C5FB3" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="29" cy="31" r="8.5" fill="#7C3AED" fill-opacity="0.26"/>
+      <path d="M29 31L42 53" stroke="#7C3AED" stroke-width="2.6" stroke-dasharray="3 2" stroke-linecap="round"/>
+      <circle cx="29" cy="31" r="4" fill="#7C3AED" stroke="#FFFFFF" stroke-width="1.8"/>
+    </svg>
+  `,
+  chronic_lbp: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#FEF9EC"/>
+      <rect x="22" y="10" width="20" height="8" rx="3" fill="#B97A1B" fill-opacity="0.5"/>
+      <rect x="22" y="21" width="20" height="8" rx="3" fill="#B97A1B" fill-opacity="0.75"/>
+      <rect x="22" y="32" width="20" height="8" rx="3" fill="#B97A1B"/>
+      <circle cx="32" cy="32" r="16" fill="#D99B26" fill-opacity="0.16" stroke="#D99B26" stroke-width="1.8" stroke-dasharray="4 3"/>
+    </svg>
+  `,
+  lumbar_stenosis: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#F4F7F5"/>
+      <rect x="22" y="10" width="20" height="8" rx="3" fill="#0F766E"/>
+      <rect x="22" y="21" width="20" height="8" rx="3" fill="#2A9D8F"/>
+      <rect x="22" y="32" width="20" height="8" rx="3" fill="#0F766E"/>
+      <path d="M26 42L21 56M38 42L43 56" stroke="#C86D51" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="32" cy="28" r="5" fill="#D99B26" stroke="#FFFFFF" stroke-width="1.8"/>
+    </svg>
+  `,
+  axial_spa: `
+    <svg class="gw-art-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#FEF2F2"/>
+      <rect x="23" y="8" width="18" height="36" rx="6" fill="#DC2626" fill-opacity="0.18" stroke="#DC2626" stroke-width="2.2"/>
+      <path d="M26 16H38M26 24H38M26 32H38" stroke="#DC2626" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="24" cy="46" r="5" fill="#D99B26"/>
+      <circle cx="40" cy="46" r="5" fill="#D99B26"/>
     </svg>
   `
 };

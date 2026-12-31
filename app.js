@@ -24,15 +24,22 @@
     compareA: 'achilles',
     compareB: 'hamstring',
 
-    // Guess Who Game State
+    // Diagnostic "Guess Who?" Clinical Reasoning Trainer State
     gw: {
+      regionId: 'shoulder',
       secretId: null,
-      hardMode: false,
-      askedIds: [],
-      eliminatedIds: [],
+      recallMode: false, // false = Guided (Browse + Type), true = Recall Mode (Type Tests & Dx)
+      shelfTab: 'test',  // 'test' | 'question'
+      performedIds: [],
+      testsUsed: 0,
+      questionsUsed: 0,
+      ruledOutMap: {},   // diffId -> { byName, resultSymbol }
       log: [],
+      showCue: false,
+      commandError: null,
       status: 'playing', // 'playing' | 'won'
-      wrongGuessName: null
+      wrongGuessMsg: null,
+      wrongGuesses: 0
     }
   };
 
@@ -87,31 +94,42 @@
     return 'Sore / Flare';
   }
 
-  // Clinical aliases for Hard Mode typed answers
-  const GW_ALIASES = {
-    achilles: ['achilles', 'mid portion achilles', 'mid-portion achilles', 'midsubstance achilles', 'achilles tendinopathy', 'achilles tendinitis'],
-    insertional_achilles: ['insertional achilles', 'insertional', 'achilles enthesis', 'retrocalcaneal', 'heel enthesis'],
-    patellar: ['patellar', 'patellar tendinopathy', 'patellar tendon', 'jumper knee', 'jumpers knee', "jumper's knee"],
-    pfp: ['pfp', 'patellofemoral', 'patellofemoral pain', 'runner knee', 'runners knee', "runner's knee"],
-    tennis_elbow: ['tennis elbow', 'lateral epicondylalgia', 'lateral epicondylitis', 'ecrb', 'elbow enthesis'],
-    radial_tunnel: ['radial tunnel', 'radial tunnel syndrome', 'pin', 'posterior interosseous', 'radial nerve'],
-    rotator_cuff: ['rotator cuff', 'rcrsp', 'supraspinatus', 'shoulder tendinopathy', 'subacromial'],
-    frozen_shoulder: ['frozen shoulder', 'adhesive capsulitis', 'capsulitis'],
-    gluteal: ['gluteal', 'gluteal tendinopathy', 'gtps', 'greater trochanteric', 'glute med', 'trochanteric'],
-    hip_oa: ['hip oa', 'hip osteoarthritis', 'osteoarthritis', 'fai', 'hip joint', 'femoroacetabular'],
-    plantar: ['plantar', 'plantar fasciopathy', 'plantar fasciitis', 'heel spur'],
-    ankle_sprain: ['ankle sprain', 'lateral ankle', 'lateral ankle sprain', 'atfl', 'inversion sprain'],
-    high_ankle: ['high ankle', 'high ankle sprain', 'syndesmosis', 'syndesmotic'],
-    hamstring: ['hamstring', 'hamstring strain', 'hamstring tear', 'biceps femoris'],
-    acl: ['acl', 'acl tear', 'acl reconstruction', 'anterior cruciate'],
-    lumbar_disc: ['lumbar disc', 'disc herniation', 'sciatica', 'radiculopathy', 'slipped disc', 'herniated disc', 'lumbar radiculopathy']
-  };
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
 
-  function matchesHardModeGuess(input, secretId) {
+  function loadDxStats() {
+    try {
+      const raw = localStorage.getItem('physiopath_dx_stats_v1');
+      return raw ? JSON.parse(raw) : { solved: 0, bestByRegion: {} };
+    } catch (e) {
+      return { solved: 0, bestByRegion: {} };
+    }
+  }
+
+  function saveDxStats(stats) {
+    try {
+      localStorage.setItem('physiopath_dx_stats_v1', JSON.stringify(stats));
+    } catch (e) {
+      // Ignore storage errors (private browsing / file:// restrictions)
+    }
+  }
+
+  function matchesDiffDiagnosis(input, diff) {
     const clean = (input || '').toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim();
-    if (!clean || clean.length < 3) return false;
-    const aliases = GW_ALIASES[secretId] || [];
-    return aliases.some((a) => clean === a || clean.includes(a) || (clean.length >= 5 && a.includes(clean)));
+    if (!clean || clean.length < 2) return false;
+    const targets = [
+      diff.name.toLowerCase().replace(/[^a-z0-9\s-]/g, ''),
+      diff.shortName.toLowerCase().replace(/[^a-z0-9\s-]/g, ''),
+      ...(diff.aliases || []).map((a) => a.toLowerCase().replace(/[^a-z0-9\s-]/g, ''))
+    ];
+    return targets.some(
+      (a) => clean === a || clean.includes(a) || (clean.length >= 4 && a.includes(clean))
+    );
   }
 
   function hydrateStaticPixelIcons() {
@@ -278,6 +296,14 @@
     ];
 
     const displayTitle = isPatient ? PATIENT_NAMES[p.id] || p.name : p.name;
+    const catBadge = getCategoryBadge(p.category);
+    const catFullLabel = {
+      tendinopathy: 'Tendinopathy',
+      acute: 'Acute / Structural',
+      neural: 'Neural / Nerve',
+      chronic: 'Chronic / Persistent',
+      vascular: 'Vascular (Physio Scope)'
+    }[p.category] || catBadge.label;
 
     stageEl.innerHTML = `
       <!-- 1. HERO HEADER, KPI STRIP & TRAJECTORY MODIFIERS -->
@@ -289,7 +315,7 @@
               ${
                 isPatient
                   ? `<span class="badge-soft">Medical name: ${p.name}</span>`
-                  : `<span class="badge-soft">${p.category === 'tendinopathy' ? 'Tendinopathy' : 'Acute / Structural'}</span>
+                  : `<span class="badge-soft">${catFullLabel}</span>
                      <span class="badge-soft amber">Early-Return Relapse Risk: ${p.relapseRiskLevel}</span>`
               }
             </div>
@@ -376,8 +402,8 @@
         ${
           !isPatient
             ? `
-        <div style="margin-top:12px;">
-          <label class="ctrl-label" style="display:block; font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:7px;">
+        <div class="factors-compartment">
+          <label class="ctrl-label">
             Prognosis Modifiers (Tap to see how patient factors shift the conservative timeline)
           </label>
           <div class="chip-row">
@@ -502,9 +528,14 @@
 
       <!-- 3. PHASE-BY-PHASE ROADMAP -->
       <section class="card">
-        <h2 class="section-heading">
-          ${isPatient ? 'Your 3-Stage Recovery Roadmap' : 'Phase-by-Phase Loading & Progression Criteria'}
-        </h2>
+        <div class="section-header-bar">
+          <div>
+            <h2 class="section-heading">
+              ${isPatient ? 'Your 3-Stage Recovery Roadmap' : 'Phase-by-Phase Loading & Progression Criteria'}
+            </h2>
+          </div>
+          <span class="badge-soft teal">Active Week: Wk ${fmtWks(curMetrics.week)}</span>
+        </div>
         <div class="phases-grid">
           ${p.phases
             .map((ph, idx) => {
@@ -518,9 +549,9 @@
                   <h3 class="phase-title">${isPatient ? ph.patientTitle : ph.clinicianTitle}</h3>
                   <p class="phase-goal">${isPatient ? ph.patientGoal : ph.clinicianGoal}</p>
                   <div class="phase-meta-block">
-                    <div><strong>Allowed:</strong> ${ph.allowed}</div>
-                    <div style="margin-top:5px;"><strong>Avoid:</strong> ${ph.avoid}</div>
-                    <div style="margin-top:5px; color:var(--teal-800);"><strong>Progress when:</strong> ${ph.criteria}</div>
+                    <div class="phase-meta-row"><span class="phase-meta-tag">Allowed</span> ${ph.allowed}</div>
+                    <div class="phase-meta-row is-avoid"><span class="phase-meta-tag">Avoid</span> ${ph.avoid}</div>
+                    <div class="phase-meta-row is-progress"><span class="phase-meta-tag">Progress When</span> ${ph.criteria}</div>
                   </div>
                 </div>
               `;
@@ -534,12 +565,12 @@
         painMap
           ? `
       <section class="card">
-        <div class="hero-header" style="margin-bottom:4px;">
+        <div class="section-header-bar">
           <div>
             <h2 class="section-heading">
               ${isPatient ? 'Where You’ll Usually Feel It' : 'Pain Location, Referral Pattern & 70% Rule-Out Map'}
             </h2>
-            <p class="hero-tagline" style="margin-top:4px; font-size:13.5px;">
+            <p class="hero-tagline" style="margin-top:6px; font-size:13.5px;">
               ${isPatient ? 'Tap the coloured dots on the picture to see the typical sore spot versus nearby areas.' : painMap.pointingRule}
             </p>
           </div>
@@ -599,31 +630,43 @@
 
       <!-- 5. DUAL-MODE CLINICAL PEARLS / PATIENT EDUCATION -->
       <section class="card">
-        <h2 class="section-heading" style="margin-bottom:14px;">
-          ${isPatient ? 'Understanding Your Recovery & Self-Monitoring' : 'Beginner Physio Clinical Reasoning, Pearls & Red Flags'}
-        </h2>
+        <div class="section-header-bar">
+          <h2 class="section-heading">
+            ${isPatient ? 'Understanding Your Recovery & Self-Monitoring' : 'Beginner Physio Clinical Reasoning, Pearls & Red Flags'}
+          </h2>
+        </div>
         ${
           isPatient
             ? `
           <div class="insights-grid">
-            <div class="insight-box analogy">
-              <h4>${p.analogyTitle}</h4>
-              <p style="margin:0; font-size:14px; color:var(--text-primary);">${p.analogyPatient}</p>
+            <div class="insight-box analogy has-head">
+              <div class="insight-box-head">
+                ${App.pxIcon('bulb')}
+                <h4>${p.analogyTitle}</h4>
+              </div>
+              <div class="insight-box-body">
+                <p style="margin:0; font-size:14px; color:var(--text-primary); line-height:1.6;">${p.analogyPatient}</p>
+              </div>
             </div>
-            <div class="insight-box">
-              <h4>Your 24-Hour Traffic Light Check</h4>
-              <div class="traffic-lights">
-                <div class="tl-card green">
-                  <strong>Green (0–3/10)</strong>
-                  Safe zone! Mild discomfort that settles within 24 hours is completely fine.
-                </div>
-                <div class="tl-card amber">
-                  <strong>Amber (4–5/10)</strong>
-                  Caution: Hold load steady — don’t increase weight or mileage yet.
-                </div>
-                <div class="tl-card red">
-                  <strong>Red (6+/10 or worse next AM)</strong>
-                  Too much too soon! Dial back load 20–30% for a few days.
+            <div class="insight-box has-head">
+              <div class="insight-box-head">
+                ${App.pxIcon('shield')}
+                <h4>Your 24-Hour Traffic Light Check</h4>
+              </div>
+              <div class="insight-box-body">
+                <div class="traffic-lights" style="margin-top:0;">
+                  <div class="tl-card green">
+                    <strong>Green (0–3/10)</strong>
+                    Safe zone! Mild discomfort that settles within 24 hours is completely fine.
+                  </div>
+                  <div class="tl-card amber">
+                    <strong>Amber (4–5/10)</strong>
+                    Caution: Hold load steady — don’t increase weight or mileage yet.
+                  </div>
+                  <div class="tl-card red">
+                    <strong>Red (6+/10 or worse next AM)</strong>
+                    Too much too soon! Dial back load 20–30% for a few days.
+                  </div>
                 </div>
               </div>
             </div>
@@ -631,19 +674,32 @@
         `
             : `
           <div class="insights-grid">
-            <div class="insight-box">
-              <h4>Why Stay Conservative After Pain Resolves?</h4>
-              <p style="margin:0 0 12px; font-size:13.5px; color:var(--text-secondary);">${p.whyConservativeClinician}</p>
-              <h4 style="margin-top:12px;">Beginner Physio Pearls &amp; Pitfalls</h4>
-              <ul class="insight-list">
-                ${p.clinicianPearls.map((c) => `<li>${c}</li>`).join('')}
-              </ul>
+            <div class="insight-box has-head">
+              <div class="insight-box-head">
+                ${App.pxIcon('bulb')}
+                <h4>Clinical Reasoning &amp; New-Grad Pearls</h4>
+              </div>
+              <div class="insight-box-body">
+                <div class="insight-subpanel">
+                  <div class="insight-subpanel-title">Why Stay Conservative After Pain Resolves?</div>
+                  <p style="margin:0; font-size:13.3px; color:var(--text-primary); line-height:1.52;">${p.whyConservativeClinician}</p>
+                </div>
+                <div class="insight-subpanel-title" style="margin-bottom:8px;">Beginner Physio Pearls &amp; Pitfalls</div>
+                <ul class="insight-list structured">
+                  ${p.clinicianPearls.map((c) => `<li>${c}</li>`).join('')}
+                </ul>
+              </div>
             </div>
-            <div class="insight-box red-flags">
-              <h4>Red Flags &amp; When to Refer</h4>
-              <ul class="insight-list" style="color:var(--danger-fg);">
-                ${p.redFlags.map((r) => `<li>${r}</li>`).join('')}
-              </ul>
+            <div class="insight-box red-flags has-head">
+              <div class="insight-box-head">
+                ${App.pxIcon('redflag')}
+                <h4>Red Flags &amp; When to Refer</h4>
+              </div>
+              <div class="insight-box-body">
+                <ul class="insight-list structured">
+                  ${p.redFlags.map((r) => `<li>${r}</li>`).join('')}
+                </ul>
+              </div>
             </div>
           </div>
         `
@@ -873,246 +929,771 @@
     });
   }
 
-  // ---------- "Guess Who?" Pathology Rule-Out Game ----------
-  function startGuessWhoGame() {
-    const cases = App.GUESS_WHO_CASES;
-    const pick = cases[Math.floor(Math.random() * cases.length)];
+  // ---------- Diagnostic "Guess Who?" Clinical Rule-In / Rule-Out Trainer ----------
+  function getDxRegion(regionId) {
+    const list = App.DIAGNOSTIC_REGIONS || [];
+    return list.find((r) => r.id === (regionId || state.gw.regionId)) || list[0];
+  }
+
+  function startGuessWhoGame(opts) {
+    const options = opts || {};
+    const regions = App.DIAGNOSTIC_REGIONS || [];
+    let targetRegionId = options.regionId || state.gw.regionId || 'shoulder';
+    if (options.randomRegion && regions.length > 0) {
+      targetRegionId = regions[Math.floor(Math.random() * regions.length)].id;
+    }
+    const region = getDxRegion(targetRegionId);
+    const pool = region.differentials;
+    // Avoid picking the exact same case twice in a row within the same region
+    const prevSecret = state.gw.regionId === region.id ? state.gw.secretId : null;
+    const candidates = pool.length > 1 ? pool.filter((d) => d.id !== prevSecret) : pool;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
     state.gw = {
+      regionId: region.id,
       secretId: pick.id,
-      hardMode: state.gw.hardMode,
-      askedIds: [],
-      eliminatedIds: [],
+      recallMode: state.gw.recallMode,
+      shelfTab: state.gw.shelfTab || 'test',
+      performedIds: [],
+      testsUsed: 0,
+      questionsUsed: 0,
+      ruledOutMap: {},
       log: [],
+      showCue: false,
+      commandError: null,
       status: 'playing',
-      wrongGuessName: null
+      wrongGuessMsg: null,
+      wrongGuesses: 0
     };
+    renderGuessWhoModal();
+  }
+
+  function scoreActionMatch(action, query) {
+    const q = (query || '').toLowerCase().trim();
+    if (!q) return 0;
+    const name = action.name.toLowerCase();
+    const shortN = action.shortName.toLowerCase();
+    const cat = action.category.toLowerCase();
+    const aliases = (action.aliases || []).map((a) => a.toLowerCase());
+
+    if (aliases.some((a) => a === q) || shortN === q) return 100;
+    if (aliases.some((a) => a.startsWith(q)) || shortN.startsWith(q)) return 85;
+    if (name.startsWith(q)) return 75;
+    if (aliases.some((a) => a.includes(q) || (q.length >= 4 && q.includes(a)))) return 65;
+    if (shortN.includes(q) || name.includes(q)) return 55;
+    if (cat.includes(q)) return 40;
+    // Multi-word token overlap
+    const words = q.split(/\s+/).filter((w) => w.length >= 2);
+    if (words.length > 1) {
+      const hay = `${name} ${shortN} ${cat} ${aliases.join(' ')}`;
+      const hits = words.filter((w) => hay.includes(w)).length;
+      if (hits === words.length) return 60;
+      if (hits >= Math.ceil(words.length * 0.6)) return 35;
+    }
+    return 0;
+  }
+
+  function searchRegionActions(region, query) {
+    const q = (query || '').trim();
+    if (!q) return [];
+    return region.actions
+      .map((a) => ({ action: a, score: scoreActionMatch(a, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.action);
+  }
+
+  function getContextualCue(region, ruledInDiffs, performedIds) {
+    if (ruledInDiffs.length <= 1) {
+      return 'You’ve narrowed your differential down to 1 pathology! Click it in the Ruled-In box (or enter it in Recall Mode) to lock in your diagnosis and read the full clinical debrief.';
+    }
+    const inIds = ruledInDiffs.map((d) => d.id);
+    const matchingRule = (region.cues || []).find((c) =>
+      c.whenAllIn.every((id) => inIds.includes(id))
+    );
+    if (matchingRule) return matchingRule.tip;
+
+    // Fallback: pick the unperformed action with the highest information split across remaining Ruled-In differentials (without spoiling the secret!)
+    let bestAction = null;
+    let bestBalance = -1;
+    region.actions.forEach((a) => {
+      if (performedIds.includes(a.id)) return;
+      const posCount = ruledInDiffs.filter((d) => !!d.findings[a.id]).length;
+      const negCount = ruledInDiffs.length - posCount;
+      const minSide = Math.min(posCount, negCount);
+      if (minSide > bestBalance) {
+        bestBalance = minSide;
+        bestAction = a;
+      }
+    });
+    if (bestAction && bestBalance > 0) {
+      return `High-yield next step: consider screening via <strong>${bestAction.category}</strong> (e.g., <em>${bestAction.shortName}</em>) — it cleanly splits your ${ruledInDiffs.length} remaining Ruled-In differentials!`;
+    }
+    return 'Check your Findings Log below and compare which remaining Ruled-In pathology best matches all positive & negative findings so far.';
+  }
+
+  function runDiagnosticAction(actionId, focusInputAfter) {
+    const gw = state.gw;
+    if (gw.status === 'won') return;
+    const region = getDxRegion();
+    const secret = region.differentials.find((d) => d.id === gw.secretId);
+    const action = region.actions.find((a) => a.id === actionId);
+    if (!secret || !action) return;
+
+    if (gw.performedIds.includes(action.id)) {
+      gw.commandError = `You already performed “${action.shortName}” — see its result in the Clinical Findings Log below!`;
+      renderGuessWhoModal();
+      return;
+    }
+
+    gw.performedIds.push(action.id);
+    if (action.kind === 'test') gw.testsUsed++;
+    else gw.questionsUsed++;
+
+    gw.commandError = null;
+    gw.wrongGuessMsg = null;
+
+    // True-positive / true-negative educational clinical assumption
+    const isPositive = !!secret.findings[action.id];
+    const resultSymbol = action.kind === 'test' ? (isPositive ? '+' : '−') : isPositive ? 'Yes' : 'No';
+    const newlyRuledOutNames = [];
+
+    region.differentials.forEach((d) => {
+      if (!gw.ruledOutMap[d.id] && !!d.findings[action.id] !== isPositive) {
+        gw.ruledOutMap[d.id] = {
+          byName: action.shortName,
+          resultSymbol
+        };
+        newlyRuledOutNames.push(d.shortName);
+      }
+    });
+
+    const remainingCount = region.differentials.filter((d) => !gw.ruledOutMap[d.id]).length;
+
+    gw.log.unshift({
+      stepNum: gw.performedIds.length,
+      kind: action.kind,
+      name: action.name,
+      shortName: action.shortName,
+      isPositive,
+      resultLabel: action.kind === 'test' ? (isPositive ? 'TRUE POSITIVE (+)' : 'NEGATIVE (−)') : isPositive ? 'YES' : 'NO',
+      findingText: isPositive ? action.posText : action.negText,
+      newlyRuledOutNames,
+      remainingCount,
+      pearl: action.pearl,
+      howTo: action.howTo
+    });
+
+    renderGuessWhoModal();
+    if (focusInputAfter) {
+      const inp = document.getElementById('dx-test-input');
+      if (inp) inp.focus();
+    }
+  }
+
+  function submitDxDiagnosis(diffIdOrText, isTyped) {
+    const gw = state.gw;
+    if (gw.status === 'won') return;
+    const region = getDxRegion();
+    const secret = region.differentials.find((d) => d.id === gw.secretId);
+    if (!secret) return;
+
+    let isCorrect = false;
+    let guessedDiff = null;
+
+    if (isTyped) {
+      isCorrect = matchesDiffDiagnosis(diffIdOrText, secret);
+      if (!isCorrect) {
+        guessedDiff = region.differentials.find((d) => matchesDiffDiagnosis(diffIdOrText, d));
+      }
+    } else {
+      isCorrect = diffIdOrText === secret.id;
+      guessedDiff = region.differentials.find((d) => d.id === diffIdOrText);
+    }
+
+    if (isCorrect) {
+      gw.status = 'won';
+      gw.wrongGuessMsg = null;
+      gw.commandError = null;
+      region.differentials.forEach((d) => {
+        if (d.id !== secret.id && !gw.ruledOutMap[d.id]) {
+          gw.ruledOutMap[d.id] = { byName: 'Diagnosis Confirmed', resultSymbol: '✓' };
+        }
+      });
+      // Save record
+      const totalSteps = gw.performedIds.length;
+      const stats = loadDxStats();
+      stats.solved = (stats.solved || 0) + 1;
+      const prevBest = stats.bestByRegion[region.id];
+      if (prevBest === undefined || totalSteps < prevBest) {
+        stats.bestByRegion[region.id] = totalSteps;
+      }
+      saveDxStats(stats);
+    } else {
+      gw.wrongGuesses++;
+      const label = guessedDiff ? guessedDiff.shortName : `“${escapeHtml(diffIdOrText)}”`;
+      if (guessedDiff && !gw.ruledOutMap[guessedDiff.id]) {
+        gw.ruledOutMap[guessedDiff.id] = { byName: 'Incorrect Diagnosis', resultSymbol: '✗' };
+      }
+      gw.wrongGuessMsg = `Not <strong>${label}</strong> — moved to Ruled Out! Run another objective test or subjective question to narrow your remaining differentials.`;
+    }
     renderGuessWhoModal();
   }
 
   function renderGuessWhoModal() {
     const body = document.getElementById('guesswho-body');
+    if (!body) return;
     const gw = state.gw;
     if (!gw.secretId) {
-      startGuessWhoGame();
+      startGuessWhoGame({ regionId: gw.regionId || 'shoulder' });
       return;
     }
 
-    const secret = App.GUESS_WHO_CASES.find((c) => c.id === gw.secretId);
-    const remainingCount = App.GUESS_WHO_CASES.length - gw.eliminatedIds.length;
+    const regions = App.DIAGNOSTIC_REGIONS || [];
+    const region = getDxRegion();
+    const secret = region.differentials.find((d) => d.id === gw.secretId) || region.differentials[0];
+    const stats = loadDxStats();
+
+    const ruledInDiffs = region.differentials.filter((d) => !gw.ruledOutMap[d.id]);
+    const ruledOutDiffs = region.differentials.filter((d) => !!gw.ruledOutMap[d.id]);
+    const totalSteps = gw.performedIds.length;
+    const regionBest = stats.bestByRegion[region.id];
+
     const mysteryArt =
       gw.status === 'won'
-        ? App.GUESS_WHO_ART[secret.id] || App.GUESS_WHO_ART.mystery
+        ? App.GUESS_WHO_ART[secret.artKey] || App.GUESS_WHO_ART.mystery
         : App.GUESS_WHO_ART.mystery;
 
-    let resultBanner = '';
+    // Efficiency label on victory
+    let debriefHTML = '';
     if (gw.status === 'won') {
-      const targetTimeline = getPathology(secret.timelineId || secret.id);
-      resultBanner = `
-        <div class="gw-banner-result win">
-          <strong>Spot-on Diagnosis: ${secret.name}!</strong> You nailed it in <strong>${gw.askedIds.length}</strong> question${gw.askedIds.length === 1 ? '' : 's'}${gw.hardMode ? ' (Hard Mode!)' : ''}.
-          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="gw-jump-timeline" class="btn btn-primary">Open ${targetTimeline.shortName} Recovery Timeline →</button>
-            <button id="gw-new-round" class="btn">Play Another Case</button>
+      const targetTimeline = getPathology(secret.timelineId);
+      const effLabel =
+        totalSteps <= region.parSteps && gw.wrongGuesses === 0
+          ? 'Clinical Sharpshooter (Optimal Efficiency!)'
+          : totalSteps <= region.parSteps + 2
+          ? 'Solid Clinical Reasoning'
+          : 'Thorough Diagnostic Workup';
+
+      debriefHTML = `
+        <div class="dx-debrief-card">
+          <div class="dx-debrief-top">
+            <div>
+              <span class="badge-soft teal" style="margin-bottom:6px; display:inline-block;">${effLabel}</span>
+              <h3 class="dx-debrief-title">Confirmed Diagnosis: ${secret.name}</h3>
+            </div>
+            <div class="dx-hud-row">
+              <span class="dx-stat-pill ruled-in">Total Steps: ${totalSteps} (Par ${region.parSteps})</span>
+              <span class="dx-stat-pill">${gw.testsUsed} Test${gw.testsUsed === 1 ? '' : 's'} · ${gw.questionsUsed} Q${gw.questionsUsed === 1 ? '' : 's'}</span>
+              ${gw.wrongGuesses > 0 ? `<span class="dx-stat-pill ruled-out">${gw.wrongGuesses} Wrong Guess${gw.wrongGuesses === 1 ? '' : 'es'}</span>` : ''}
+            </div>
           </div>
-        </div>
-      `;
-    } else if (gw.wrongGuessName) {
-      resultBanner = `
-        <div class="gw-banner-result wrong">
-          Not <strong>${gw.wrongGuessName}</strong>${gw.hardMode ? ' — check the remaining board and ask another high-yield question!' : ' — we’ve flipped it down! Ask another high-yield question.'}
+          <p style="margin:0; font-size:13.8px; color:var(--text-primary); line-height:1.5;">
+            <strong>Clinical Picture:</strong> ${secret.revealSummary}
+          </p>
+          <div class="dx-debrief-pearls">
+            <strong style="color:var(--teal-800); text-transform:uppercase; font-size:11.5px; letter-spacing:0.04em;">Key Clinical Pearls for ${secret.shortName}</strong>
+            <ul>
+              ${secret.pearls.map((prl) => `<li>${prl}</li>`).join('')}
+            </ul>
+          </div>
+          <div style="display:flex; gap:9px; flex-wrap:wrap;">
+            <button id="dx-jump-timeline" class="btn btn-primary">Open ${targetTimeline.shortName} Recovery Timeline →</button>
+            <button id="dx-next-same" class="btn">Another ${region.label} Case</button>
+            <button id="dx-next-random" class="btn btn-accent-soft">Random Region Case</button>
+          </div>
         </div>
       `;
     }
 
-    const hardModeFormHTML =
-      gw.hardMode && gw.status !== 'won'
+    const wrongBannerHTML =
+      gw.wrongGuessMsg && gw.status !== 'won'
+        ? `<div class="gw-banner-result wrong" style="margin-bottom:12px;">${gw.wrongGuessMsg}</div>`
+        : '';
+
+    const latestEntry = gw.log[0] || null;
+    const latestBannerHTML =
+      latestEntry && gw.status !== 'won'
         ? `
-        <form id="gw-hard-form" class="gw-hard-form">
-          <div style="font-size:12.5px; font-weight:700; color:var(--cons-fg);">Hard Mode — Type Diagnosis:</div>
-          <input id="gw-hard-input" class="gw-hard-input" type="text" placeholder="e.g., Insertional Achilles, PFP, Frozen Shoulder, Radial Tunnel..." autocomplete="off" />
-          <button type="submit" class="btn btn-primary">Submit Diagnosis</button>
-        </form>
+        <div class="dx-log-entry ${latestEntry.isPositive ? 'is-positive' : 'is-negative'}" style="margin-top:11px;">
+          <div class="dx-log-head">
+            <span class="dx-log-name">Latest (Step ${latestEntry.stepNum}): ${latestEntry.shortName}</span>
+            <span class="dx-result-badge ${latestEntry.isPositive ? 'pos' : 'neg'}">${latestEntry.resultLabel}</span>
+          </div>
+          <div class="dx-log-finding">${latestEntry.findingText}</div>
+          <div class="dx-log-impact">
+            ${
+              latestEntry.newlyRuledOutNames.length > 0
+                ? `Moved ${latestEntry.newlyRuledOutNames.length} to Ruled Out (${latestEntry.newlyRuledOutNames.join(', ')}) → <strong>${latestEntry.remainingCount} left in Ruled In</strong>`
+                : `0 newly ruled out (already narrowed) → <strong>${latestEntry.remainingCount} left in Ruled In</strong>`
+            }
+          </div>
+          <div class="dx-log-pearl"><strong>Clinical Pearl:</strong> ${latestEntry.pearl}</div>
+        </div>
       `
         : '';
 
+    const sampleTests = region.actions
+      .filter((a) => a.kind === 'test')
+      .slice(0, 3)
+      .map((a) => a.shortName)
+      .join(', ');
+
+    const testsList = region.actions.filter((a) => a.kind === 'test');
+    const questionsList = region.actions.filter((a) => a.kind === 'question');
+    const activeShelfItems = gw.shelfTab === 'question' ? questionsList : testsList;
+
+    const cueText = gw.showCue ? getContextualCue(region, ruledInDiffs, gw.performedIds) : '';
+
     body.innerHTML = `
-      <div class="gw-mode-bar">
-        <div class="seg-control" style="max-width:340px;">
-          <button class="seg-btn ${!gw.hardMode ? 'is-active' : ''}" data-gw-mode="normal">Normal (Click Card)</button>
-          <button class="seg-btn ${gw.hardMode ? 'is-active' : ''}" data-gw-mode="hard">Hard Mode (Type Answer)</button>
+      <!-- 1. Region Selector & Live Efficiency HUD -->
+      <div class="dx-region-bar">
+        <div class="dx-region-pills" role="group" aria-label="Choose Presenting Region">
+          ${regions
+            .map(
+              (r) => `
+              <button class="dx-region-btn ${r.id === region.id ? 'is-active' : ''}" data-dx-region="${r.id}">
+                <span>${r.label}</span>
+              </button>
+            `
+            )
+            .join('')}
         </div>
-        <div class="gw-stats">
-          <span class="badge-soft" style="background:var(--bg-subtle);">Remaining: ${remainingCount}/${App.GUESS_WHO_CASES.length}</span>
-          <span class="badge-soft" style="background:var(--bg-subtle);">Questions: ${gw.askedIds.length}</span>
-          <button id="gw-reset-btn" class="btn" style="padding:5px 10px; font-size:12px;">New Case</button>
+        <div class="dx-hud-row">
+          <span class="dx-stat-pill ruled-in">Ruled In: ${ruledInDiffs.length}/${region.differentials.length}</span>
+          <span class="dx-stat-pill ruled-out">Ruled Out: ${ruledOutDiffs.length}</span>
+          <span class="dx-stat-pill">Steps: ${totalSteps} (${gw.testsUsed}T · ${gw.questionsUsed}Q)</span>
+          ${regionBest !== undefined ? `<span class="dx-stat-pill" title="Best score in ${region.label}">Best: ${regionBest}</span>` : ''}
+          <button id="dx-random-case-btn" class="btn" style="padding:5px 10px; font-size:12px;">Random Case</button>
+          <button id="dx-new-case-btn" class="btn btn-accent-soft" style="padding:5px 10px; font-size:12px;">New ${region.label}</button>
         </div>
       </div>
 
-      <div class="gw-top-bar">
-        <div class="gw-mystery-frame" title="${gw.status === 'won' ? secret.name : 'Mystery Patient'}">
+      <!-- 2. Patient Intake Snapshot -->
+      <div class="dx-intake-card">
+        <div class="gw-mystery-frame" title="${gw.status === 'won' ? secret.name : 'Presenting Client'}">
           ${mysteryArt}
         </div>
-        <div class="gw-clue">
-          <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.05em; display:block; opacity:0.8;">Mystery Patient Vignette</span>
-          “${secret.clue}”
+        <div style="flex:1; min-width:0;">
+          <div class="dx-intake-eyebrow">
+            <span>Presenting Complaint: ${region.label}</span>
+            <span class="dx-assumption-tag" title="Educational simulation rule: tests performed on their target condition yield a true positive (+) and rule out non-matching differentials.">
+              True-Positive Test Mode
+            </span>
+          </div>
+          <div class="dx-intake-text">“${secret.intake}”</div>
+          <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span style="font-size:12px; color:var(--teal-800); font-weight:600;">
+              Goal: Enter objective tests &amp; questions to move differentials into <strong>Ruled Out</strong>, then select your diagnosis in the fewest steps!
+            </span>
+            <div class="seg-control" style="max-width:300px; background:#ffffff;">
+              <button class="seg-btn ${!gw.recallMode ? 'is-active' : ''}" data-dx-mode="guided">Guided (Browse + Type)</button>
+              <button class="seg-btn ${gw.recallMode ? 'is-active' : ''}" data-dx-mode="recall">Recall Mode</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      ${resultBanner}
-      ${hardModeFormHTML}
+      ${debriefHTML}
+      ${wrongBannerHTML}
 
-      <div class="gw-layout">
+      <!-- 3. Enter Clinical Test or Question Command Bar -->
+      ${
+        gw.status !== 'won'
+          ? `
+      <div class="dx-command-box">
+        <div class="dx-command-head">
+          <span class="dx-command-title">Enter an Objective Test or Subjective Question to Perform</span>
+          <button id="dx-toggle-cue-btn" class="btn" style="padding:5px 11px; font-size:12px; background:${gw.showCue ? 'var(--cons-bg)' : '#fff'}; border-color:${gw.showCue ? 'var(--cons-border)' : 'var(--border-med)'}; color:${gw.showCue ? 'var(--cons-fg)' : 'var(--text-primary)'};">
+            ${App.pxIcon('bulb')}
+            <span>${gw.showCue ? 'Hide New-Grad Clinical Cue' : 'Need a Clinical Cue?'}</span>
+          </button>
+        </div>
+
+        <form id="dx-command-form" class="dx-input-row" autocomplete="off">
+          <div class="dx-search-wrap">
+            <input
+              id="dx-test-input"
+              class="dx-test-input"
+              type="text"
+              placeholder="Type a clinical test or question (e.g., ${sampleTests})..."
+              aria-label="Enter clinical test or subjective question"
+            />
+            <div id="dx-autocomplete" class="dx-autocomplete" role="listbox"></div>
+          </div>
+          <button type="submit" class="btn btn-primary" style="white-space:nowrap;">Run Test / Ask</button>
+        </form>
+
+        ${gw.commandError ? `<div class="dx-feedback-toast">${gw.commandError}</div>` : ''}
+
+        ${
+          gw.showCue
+            ? `
+          <div class="dx-cue-box">
+            <strong>New-Grad Clinical Cue:</strong> ${cueText}
+          </div>
+        `
+            : ''
+        }
+
+        ${latestBannerHTML}
+      </div>
+      `
+          : ''
+      }
+
+      <!-- 4. Recall Mode Typed Diagnosis Input -->
+      ${
+        gw.recallMode && gw.status !== 'won'
+          ? `
+        <form id="dx-recall-dx-form" class="gw-hard-form">
+          <div style="font-size:12.5px; font-weight:800; color:var(--cons-fg);">Recall Mode — Lock In Your Diagnosis:</div>
+          <input id="dx-recall-dx-input" class="gw-hard-input" type="text" placeholder="Type your diagnosis for ${region.label}..." autocomplete="off" />
+          <button type="submit" class="btn btn-primary">Confirm Diagnosis</button>
+        </form>
+      `
+          : ''
+      }
+
+      <!-- 5. Main 2-Column Diagnostic Workspace -->
+      <div class="dx-workspace">
+        <!-- LEFT COLUMN: RULED IN vs. RULED OUT COMPARTMENTS -->
         <div>
-          <h3 style="margin:0 0 10px; font-size:13.5px; font-weight:700; color:var(--text-secondary);">
-            1. Differential Board (${App.GUESS_WHO_CASES.length} Pathologies) — ${gw.hardMode ? 'Visual Reference (Type Answer Above)' : 'Click a Card to Diagnose!'}
-          </h3>
-          <div class="gw-board">
-            ${App.GUESS_WHO_CASES.map((c) => {
-              const elim = gw.eliminatedIds.includes(c.id);
-              const isWin = gw.status === 'won' && c.id === secret.id;
-              const art = App.GUESS_WHO_ART[c.id] || App.GUESS_WHO_ART.mystery;
-              return `
-                <button class="gw-card ${elim ? 'is-eliminated' : ''} ${isWin ? 'is-winner' : ''}" data-gw-guess="${c.id}" ${elim || gw.status === 'won' || gw.hardMode ? 'disabled' : ''}>
-                  <div class="gw-card-art">${art}</div>
-                  <span class="gw-card-name">${c.name}</span>
-                  <span class="pill-tag ${c.isTendon ? 'tendon' : 'acute'}" style="font-size:9.5px;">${c.region}</span>
-                </button>
-              `;
-            }).join('')}
+          <div class="dx-compartment is-ruled-in">
+            <div class="dx-compartment-head">
+              <h3>Ruled In — Active Differentials (${ruledInDiffs.length})</h3>
+              <span style="font-size:11.5px; font-weight:700; color:var(--rem-fg);">
+                ${gw.status === 'won' ? 'Confirmed!' : gw.recallMode ? 'Type Diagnosis Above' : 'Click Card to Diagnose'}
+              </span>
+            </div>
+            <div class="dx-compartment-body">
+              <div class="dx-diff-grid">
+                ${ruledInDiffs
+                  .map((d) => {
+                    const isWin = gw.status === 'won' && d.id === secret.id;
+                    const art = App.GUESS_WHO_ART[d.artKey] || App.GUESS_WHO_ART.mystery;
+                    return `
+                      <button
+                        class="dx-diff-card ${isWin ? 'is-winner' : ''}"
+                        data-dx-guess="${d.id}"
+                        ${gw.status === 'won' || gw.recallMode ? 'disabled' : ''}
+                      >
+                        <div class="dx-card-art">${art}</div>
+                        <div class="dx-card-info">
+                          <div class="dx-card-name">${d.shortName}</div>
+                          <div class="dx-card-sub">${d.tag}</div>
+                          ${!gw.recallMode && gw.status !== 'won' ? '<span class="dx-diagnose-hint">Select Diagnosis →</span>' : ''}
+                        </div>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>
           </div>
 
+          <div class="dx-compartment is-ruled-out">
+            <div class="dx-compartment-head">
+              <h3>Ruled Out — Eliminated (${ruledOutDiffs.length})</h3>
+              <span style="font-size:11.5px; font-weight:700; color:var(--danger-fg);">Auto-updated per step</span>
+            </div>
+            <div class="dx-compartment-body">
+              ${
+                ruledOutDiffs.length === 0
+                  ? `<div style="font-size:12.8px; color:var(--text-muted); padding:6px 4px; text-align:center;">No pathologies ruled out yet. Perform an objective test or subjective question to start eliminating differentials!</div>`
+                  : `
+                <div class="dx-diff-grid">
+                  ${ruledOutDiffs
+                    .map((d) => {
+                      const info = gw.ruledOutMap[d.id] || { byName: 'Eliminated', resultSymbol: '✗' };
+                      const art = App.GUESS_WHO_ART[d.artKey] || App.GUESS_WHO_ART.mystery;
+                      return `
+                        <div class="dx-diff-card is-ruled-out-card">
+                          <div class="dx-card-art" style="opacity:0.55;">${art}</div>
+                          <div class="dx-card-info">
+                            <div class="dx-card-name">${d.shortName}</div>
+                            <span class="dx-elim-reason">✗ ${info.byName} (${info.resultSymbol})</span>
+                          </div>
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              `
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: BROWSE TESTS/QUESTIONS SHELF + FULL FINDINGS & PEARLS LOG -->
+        <div>
           ${
-            gw.log.length > 0
+            !gw.recallMode
               ? `
-            <div class="gw-log">
-              <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Rule-Out Log</div>
-              ${gw.log
-                .map(
-                  (entry) => `
-                  <div class="gw-log-item">
-                    <strong>Q: ${entry.qText}</strong><br />
-                    <span>${entry.answer}</span> · <strong style="color:var(--teal-800);">Ruled out ${entry.ruledOut}</strong>
-                    <div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Pearl: ${entry.pearl}</div>
-                  </div>
-                `
-                )
+          <div class="dx-compartment">
+            <div class="dx-compartment-head">
+              <h3>Clinical Tests &amp; Subjective Questions</h3>
+              <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">Click or type above</span>
+            </div>
+            <div class="dx-shelf-tabs" role="tablist">
+              <button class="dx-shelf-tab ${gw.shelfTab === 'test' ? 'is-active' : ''}" data-dx-tab="test">
+                Objective Tests (${testsList.length})
+              </button>
+              <button class="dx-shelf-tab ${gw.shelfTab === 'question' ? 'is-active' : ''}" data-dx-tab="question">
+                Subjective Questions (${questionsList.length})
+              </button>
+            </div>
+            <div class="dx-action-list">
+              ${activeShelfItems
+                .map((a) => {
+                  const done = gw.performedIds.includes(a.id);
+                  return `
+                    <button class="dx-action-btn" data-dx-action="${a.id}" ${done || gw.status === 'won' ? 'disabled' : ''}>
+                      <div class="dx-action-top">
+                        <span class="dx-action-cat">${a.category}</span>
+                        ${done ? '<span class="badge-soft teal" style="font-size:10px; padding:1px 6px;">Done ✓</span>' : ''}
+                      </div>
+                      <div class="dx-action-title">${a.name}</div>
+                      <div class="dx-action-cue">${a.howTo}</div>
+                    </button>
+                  `;
+                })
                 .join('')}
             </div>
+          </div>
           `
               : ''
           }
-        </div>
 
-        <div>
-          <h3 style="margin:0 0 10px; font-size:13.5px; font-weight:700; color:var(--text-secondary);">
-            2. Ask a High-Yield Rule-Out Question
-          </h3>
-          <div class="gw-q-list" style="max-height:460px;">
-            ${App.GUESS_WHO_QUESTIONS.map((q) => {
-              const asked = gw.askedIds.includes(q.id);
-              return `
-                <button class="gw-q-btn" data-gw-q="${q.id}" ${asked || gw.status === 'won' ? 'disabled' : ''}>
-                  <div class="gw-q-cat">${q.category} ${asked ? '· Asked ✓' : ''}</div>
-                  <div class="gw-q-text">${q.text}</div>
-                </button>
-              `;
-            }).join('')}
+          <div class="dx-compartment">
+            <div class="dx-compartment-head">
+              <h3>Clinical Findings &amp; Pearls Log (${gw.log.length})</h3>
+              <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">Newest first</span>
+            </div>
+            ${
+              gw.log.length === 0
+                ? `<div style="padding:16px 14px; font-size:12.8px; color:var(--text-muted); text-align:center;">
+                    Your performed tests, true-positive/negative findings, and clinical pearls will build up here step-by-step.
+                  </div>`
+                : `
+              <div class="dx-log-list">
+                ${gw.log
+                  .map(
+                    (entry) => `
+                    <div class="dx-log-entry ${entry.isPositive ? 'is-positive' : 'is-negative'}">
+                      <div class="dx-log-head">
+                        <span class="dx-log-name">#${entry.stepNum} · ${entry.shortName}</span>
+                        <span class="dx-result-badge ${entry.isPositive ? 'pos' : 'neg'}">${entry.resultLabel}</span>
+                      </div>
+                      <div class="dx-log-finding">${entry.findingText}</div>
+                      <div class="dx-log-impact">
+                        ${
+                          entry.newlyRuledOutNames.length > 0
+                            ? `Ruled out ${entry.newlyRuledOutNames.length}: ${entry.newlyRuledOutNames.join(', ')} · <strong>${entry.remainingCount} left</strong>`
+                            : `0 newly ruled out · <strong>${entry.remainingCount} left</strong>`
+                        }
+                      </div>
+                      <div class="dx-log-pearl"><strong>Pearl:</strong> ${entry.pearl}</div>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>
+            `
+            }
           </div>
         </div>
       </div>
     `;
 
-    // Bind Mode Toggle (Normal vs Hard Mode)
-    body.querySelectorAll('[data-gw-mode]').forEach((btn) => {
+    // ---- Bind Events ----
+    body.querySelectorAll('[data-dx-region]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        gw.hardMode = btn.getAttribute('data-gw-mode') === 'hard';
-        gw.wrongGuessName = null;
-        renderGuessWhoModal();
+        startGuessWhoGame({ regionId: btn.getAttribute('data-dx-region') });
       });
     });
 
-    // Bind Hard Mode typed diagnosis form
-    const hardForm = document.getElementById('gw-hard-form');
-    if (hardForm) {
-      hardForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const inputEl = document.getElementById('gw-hard-input');
-        const val = (inputEl && inputEl.value || '').trim();
-        if (!val) return;
-        if (matchesHardModeGuess(val, secret.id)) {
-          gw.status = 'won';
-          gw.wrongGuessName = null;
-          gw.eliminatedIds = App.GUESS_WHO_CASES.filter((c) => c.id !== secret.id).map((c) => c.id);
-        } else {
-          gw.wrongGuessName = `“${val}”`;
-        }
-        renderGuessWhoModal();
-      });
-    }
+    const newCaseBtn = document.getElementById('dx-new-case-btn');
+    if (newCaseBtn) newCaseBtn.addEventListener('click', () => startGuessWhoGame({ regionId: region.id }));
 
-    // Bind Guess Who actions
-    document.getElementById('gw-reset-btn').addEventListener('click', startGuessWhoGame);
+    const randomCaseBtn = document.getElementById('dx-random-case-btn');
+    if (randomCaseBtn) randomCaseBtn.addEventListener('click', () => startGuessWhoGame({ randomRegion: true }));
 
-    const newRoundBtn = document.getElementById('gw-new-round');
-    if (newRoundBtn) newRoundBtn.addEventListener('click', startGuessWhoGame);
+    const nextSameBtn = document.getElementById('dx-next-same');
+    if (nextSameBtn) nextSameBtn.addEventListener('click', () => startGuessWhoGame({ regionId: region.id }));
 
-    const jumpBtn = document.getElementById('gw-jump-timeline');
+    const nextRandomBtn = document.getElementById('dx-next-random');
+    if (nextRandomBtn) nextRandomBtn.addEventListener('click', () => startGuessWhoGame({ randomRegion: true }));
+
+    const jumpBtn = document.getElementById('dx-jump-timeline');
     if (jumpBtn) {
       jumpBtn.addEventListener('click', () => {
-        const targetId = secret.timelineId || secret.id;
+        const targetId = secret.timelineId;
         state.pathologyId = targetId;
+        state.view = 'explorer';
         const nextP = getPathology(targetId);
         if (nextP.supportsContinuum) state.stage = nextP.defaultStage || 'dysrepair';
         state.selectedWeek = App.calculateTrajectory(nextP, state).sympWks;
         closeAllModals();
         renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
 
-    body.querySelectorAll('[data-gw-q]').forEach((btn) => {
+    body.querySelectorAll('[data-dx-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const qId = btn.getAttribute('data-gw-q');
-        const q = App.GUESS_WHO_QUESTIONS.find((x) => x.id === qId);
-        if (!q || gw.askedIds.includes(qId)) return;
-
-        gw.askedIds.push(qId);
-        gw.wrongGuessName = null;
-        const secretVal = !!secret[q.attr];
-        let ruledOut = 0;
-
-        App.GUESS_WHO_CASES.forEach((c) => {
-          if (!gw.eliminatedIds.includes(c.id) && !!c[q.attr] !== secretVal) {
-            gw.eliminatedIds.push(c.id);
-            ruledOut++;
-          }
-        });
-
-        gw.log.unshift({
-          qText: q.text,
-          answer: secretVal ? q.yesAnswer : q.noAnswer,
-          ruledOut,
-          pearl: q.pearl
-        });
+        gw.recallMode = btn.getAttribute('data-dx-mode') === 'recall';
+        gw.wrongGuessMsg = null;
         renderGuessWhoModal();
       });
     });
 
-    body.querySelectorAll('[data-gw-guess]').forEach((btn) => {
+    body.querySelectorAll('[data-dx-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const guessId = btn.getAttribute('data-gw-guess');
-        if (guessId === secret.id) {
-          gw.status = 'won';
-          gw.wrongGuessName = null;
-          // Eliminate all others visually
-          gw.eliminatedIds = App.GUESS_WHO_CASES.filter((c) => c.id !== secret.id).map((c) => c.id);
+        gw.shelfTab = btn.getAttribute('data-dx-tab');
+        renderGuessWhoModal();
+      });
+    });
+
+    const cueBtn = document.getElementById('dx-toggle-cue-btn');
+    if (cueBtn) {
+      cueBtn.addEventListener('click', () => {
+        gw.showCue = !gw.showCue;
+        renderGuessWhoModal();
+      });
+    }
+
+    // Bind Quick-Pick Shelf Actions
+    body.querySelectorAll('[data-dx-action]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        runDiagnosticAction(btn.getAttribute('data-dx-action'), false);
+      });
+    });
+
+    // Bind Ruled-In Diagnosis Cards
+    body.querySelectorAll('[data-dx-guess]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        submitDxDiagnosis(btn.getAttribute('data-dx-guess'), false);
+      });
+    });
+
+    // Bind Recall Mode Typed Diagnosis Form
+    const recallForm = document.getElementById('dx-recall-dx-form');
+    if (recallForm) {
+      recallForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('dx-recall-dx-input');
+        const val = ((inp && inp.value) || '').trim();
+        if (!val) return;
+        submitDxDiagnosis(val, true);
+      });
+    }
+
+    // Bind Command Input + Live Autocomplete Dropdown
+    const cmdInput = document.getElementById('dx-test-input');
+    const acBox = document.getElementById('dx-autocomplete');
+    const cmdForm = document.getElementById('dx-command-form');
+
+    if (cmdInput && acBox && cmdForm) {
+      let acMatches = [];
+      let hiIndex = -1;
+
+      const renderAC = () => {
+        const q = cmdInput.value.trim();
+        if (!q || (gw.recallMode && q.length < 2)) {
+          acBox.classList.remove('is-open');
+          acBox.innerHTML = '';
+          acMatches = [];
+          hiIndex = -1;
+          return;
+        }
+        acMatches = searchRegionActions(region, q).slice(0, 7);
+        if (acMatches.length === 0) {
+          acBox.classList.remove('is-open');
+          acBox.innerHTML = '';
+          hiIndex = -1;
+          return;
+        }
+        if (hiIndex >= acMatches.length) hiIndex = 0;
+        acBox.innerHTML = acMatches
+          .map((a, idx) => {
+            const done = gw.performedIds.includes(a.id);
+            return `
+              <button type="button" class="dx-ac-item ${idx === hiIndex ? 'is-highlighted' : ''}" data-ac-idx="${idx}" ${done ? 'disabled' : ''}>
+                <div style="min-width:0;">
+                  <div style="font-size:13px; font-weight:700; color:var(--text-primary);">${a.name}</div>
+                  <div style="font-size:11px; color:var(--text-muted);">${a.category}${done ? ' · Already performed' : ''}</div>
+                </div>
+                <span class="dx-ac-kind ${a.kind}">${a.kind === 'test' ? 'Test' : 'Question'}</span>
+              </button>
+            `;
+          })
+          .join('');
+        acBox.classList.add('is-open');
+
+        acBox.querySelectorAll('.dx-ac-item').forEach((item) => {
+          item.addEventListener('mousedown', (ev) => {
+            ev.preventDefault();
+            const idx = parseInt(item.getAttribute('data-ac-idx'), 10);
+            const chosen = acMatches[idx];
+            if (chosen) runDiagnosticAction(chosen.id, true);
+          });
+        });
+      };
+
+      cmdInput.addEventListener('input', () => {
+        hiIndex = 0;
+        renderAC();
+      });
+
+      cmdInput.addEventListener('keydown', (e) => {
+        if (!acBox.classList.contains('is-open') || acMatches.length === 0) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          hiIndex = (hiIndex + 1) % acMatches.length;
+          renderAC();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          hiIndex = (hiIndex - 1 + acMatches.length) % acMatches.length;
+          renderAC();
+        } else if (e.key === 'Escape') {
+          acBox.classList.remove('is-open');
+        }
+      });
+
+      cmdInput.addEventListener('blur', () => {
+        setTimeout(() => acBox.classList.remove('is-open'), 120);
+      });
+
+      cmdForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const raw = cmdInput.value.trim();
+        if (!raw) return;
+
+        // 1. If user highlighted an autocomplete item, run that
+        if (hiIndex >= 0 && acMatches[hiIndex]) {
+          runDiagnosticAction(acMatches[hiIndex].id, true);
+          return;
+        }
+        // 2. Otherwise search current region
+        const matches = searchRegionActions(region, raw);
+        if (matches.length > 0) {
+          const fresh = matches.find((m) => !gw.performedIds.includes(m.id)) || matches[0];
+          runDiagnosticAction(fresh.id, true);
+          return;
+        }
+        // 3. Check if it belongs to another clinical region
+        const otherRegion = regions.find(
+          (r) => r.id !== region.id && searchRegionActions(r, raw).length > 0
+        );
+        if (otherRegion) {
+          gw.commandError = `“${escapeHtml(raw)}” is a <strong>${otherRegion.label}</strong> test/question — this client is presenting with <strong>${region.label}</strong>! Try e.g. ${sampleTests}.`;
         } else {
-          const guessed = App.GUESS_WHO_CASES.find((c) => c.id === guessId);
-          gw.wrongGuessName = guessed ? guessed.name : 'that condition';
-          if (!gw.eliminatedIds.includes(guessId)) gw.eliminatedIds.push(guessId);
+          gw.commandError = `Couldn’t match “${escapeHtml(raw)}” for ${region.label}. Try entering a test like <strong>${sampleTests}</strong>${gw.recallMode ? '' : ', or pick from the Tests & Questions shelf below'}.`;
         }
         renderGuessWhoModal();
       });
-    });
+    }
   }
 
   // ---------- Printable Patient Take-Home Summary Modal ----------
@@ -1340,8 +1921,8 @@
       <section class="home-features-grid">
         <button class="feature-tile" id="home-tile-guesswho">
           <div class="role-icon-badge" style="width:40px; height:40px;">${App.pxIcon('guesswho')}</div>
-          <h3>Pathology “Guess Who?” Game</h3>
-          <p>Practice asking high-yield location &amp; behavior questions across 16 clinical differentials — includes Normal &amp; Hard Mode (type your diagnosis).</p>
+          <h3>Diagnostic “Guess Who?” Trainer</h3>
+          <p>Start with a presenting region (e.g., Shoulder Pain), enter clinical tests (true-positive mode) &amp; subjective questions, narrow Ruled-In vs. Ruled-Out differentials, and build diagnostic efficiency with clinical pearls.</p>
         </button>
 
         <button class="feature-tile" id="home-tile-compare">
@@ -1359,10 +1940,10 @@
 
       <!-- Quick-Jump Condition Explorer (A-Z Bounded Vertical Scroll) -->
       <section class="card">
-        <div class="hero-header" style="margin-bottom:4px;">
+        <div class="section-header-bar" style="margin-bottom:4px;">
           <div>
             <h2 class="section-heading">Or Jump Straight Into a Condition (${App.PATHOLOGIES.length} A–Z)</h2>
-            <p class="hero-tagline" style="margin-top:3px; font-size:13.5px;">
+            <p class="hero-tagline" style="margin-top:6px; font-size:13.5px;">
               Tendinopathies, acute injuries, neural, chronic, and vascular (physio-scope) conditions — sorted alphabetically.
             </p>
           </div>
