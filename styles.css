@@ -969,7 +969,7 @@ select {
 /* ---------- Pain Location & Referral Pattern Map ---------- */
 .pain-map-grid {
   display: grid;
-  grid-template-columns: 270px 1fr;
+  grid-template-columns: 340px 1fr;
   gap: 20px;
   margin-top: 14px;
   align-items: start;
@@ -979,16 +979,40 @@ select {
   background: #f4f8f6;
   border: 1.5px solid var(--border-med);
   border-radius: var(--radius-md);
-  padding: 14px;
+  padding: 12px;
   text-align: center;
+}
+
+.pain-map-plate {
+  background: #ffffff;
+  border: 1.5px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
 }
 
 .pain-map-svg {
   width: 100%;
-  max-width: 225px;
   height: auto;
   display: block;
   margin: 0 auto;
+}
+
+.pain-hotspot {
+  cursor: pointer;
+}
+
+.pain-hotspot:focus {
+  outline: none;
+}
+
+.pain-hotspot .hotspot-halo {
+  transition: fill-opacity 0.16s ease, stroke-width 0.16s ease;
+}
+
+.pain-hotspot:hover .hotspot-halo {
+  fill-opacity: 0.55;
+  stroke-width: 2.2;
 }
 
 .pain-map-legend {
@@ -2790,13 +2814,13 @@ select {
 }
 
 .dx-card-art {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   border-radius: 9px;
-  border: 1px solid var(--border-light);
+  border: 1.5px solid var(--border-light);
   overflow: hidden;
   flex-shrink: 0;
-  background: #f3f7f5;
+  background: #ffffff;
 }
 
 .dx-card-info {

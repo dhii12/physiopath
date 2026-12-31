@@ -35,12 +35,12 @@ window.PhysioApp.PAIN_MAPS = {
         tip: 'Sharp first-step morning pain under the sole rather than posterior tendon stiffness.'
       }
     ],
-    // Interactive diagram hotspots (normalized 0-240 x 0-200 SVG space)
+    // Interactive diagram hotspots (normalized 0-320 x 0-240 anatomical plate space)
     diagramType: 'ankle',
     hotspots: [
-      { id: 'primary', x: 148, y: 88, r: 16, type: 'primary', label: 'Mid-Substance (2–6 cm)', desc: 'Primary site: pinch-tender tendon belly. Tolerates full-range HSR well.' },
-      { id: 'enthesis', x: 152, y: 132, r: 13, type: 'diff', label: 'Calcaneal Enthesis', desc: 'Rule-out: Insertional Achilles. Compression-sensitive — avoid heel drops off a step!' },
-      { id: 'plantar', x: 120, y: 158, r: 13, type: 'diff', label: 'Inferior Heel', desc: 'Rule-out: Plantar Fasciopathy (first-step pain under the arch/heel).' }
+      { id: 'primary', x: 242, y: 122, r: 15, type: 'primary', label: 'Mid-Substance (2–6 cm)', desc: 'Primary site: pinch-tender tendon belly. Tolerates full-range HSR well.' },
+      { id: 'enthesis', x: 248, y: 168, r: 13, type: 'diff', label: 'Calcaneal Enthesis', desc: 'Rule-out: Insertional Achilles. Compression-sensitive — avoid heel drops off a step!' },
+      { id: 'plantar', x: 222, y: 196, r: 13, type: 'diff', label: 'Inferior Heel', desc: 'Rule-out: Plantar Fasciopathy (first-step pain under the arch/heel).' }
     ]
   },
   patellar: {
@@ -70,10 +70,10 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'knee',
     hotspots: [
-      { id: 'primary', x: 120, y: 108, r: 12, type: 'primary', label: 'Inferior Pole (1-Finger)', desc: 'Primary site: pinpoint enthesis pain on SLDS. Rules out diffuse PFP immediately.' },
-      { id: 'pfp', x: 120, y: 74, r: 22, type: 'diff', label: 'Peripatellar / Diffuse', desc: 'Rule-out: Patellofemoral Pain (palm-sized ache around/behind kneecap).' },
-      { id: 'fatpad', x: 146, y: 118, r: 11, type: 'diff', label: 'Medial/Lateral Fat Pad', desc: 'Rule-out: Hoffa’s Fat Pad (pinches on full knee extension).' },
-      { id: 'tibtub', x: 120, y: 146, r: 12, type: 'diff', label: 'Tibial Tuberosity', desc: 'Rule-out: Osgood-Schlatter / Distal insertion.' }
+      { id: 'primary', x: 158, y: 118, r: 12, type: 'primary', label: 'Inferior Pole (1-Finger)', desc: 'Primary site: pinpoint enthesis pain on SLDS. Rules out diffuse PFP immediately.' },
+      { id: 'pfp', x: 158, y: 92, r: 18, type: 'diff', label: 'Peripatellar / Diffuse', desc: 'Rule-out: Patellofemoral Pain (palm-sized ache around/behind kneecap).' },
+      { id: 'fatpad', x: 178, y: 126, r: 11, type: 'diff', label: 'Medial/Lateral Fat Pad', desc: 'Rule-out: Hoffa’s Fat Pad (pinches on full knee extension).' },
+      { id: 'tibtub', x: 158, y: 154, r: 12, type: 'diff', label: 'Tibial Tuberosity', desc: 'Rule-out: Osgood-Schlatter / Distal insertion.' }
     ]
   },
   tennis_elbow: {
@@ -101,11 +101,11 @@ window.PhysioApp.PAIN_MAPS = {
         tip: 'Always screen neck rotation/Spurling’s if lateral elbow pain has tingling or fails local loading.'
       }
     ],
-    diagramType: 'elbow',
+    diagramType: 'elbow_lateral',
     hotspots: [
-      { id: 'primary', x: 102, y: 82, r: 13, type: 'primary', label: 'Lateral Epicondyle (Enthesis)', desc: 'Primary site: classic bony ECRB origin tenderness. Sharp with palm-down gripping.' },
-      { id: 'mid', x: 122, y: 110, r: 14, type: 'referral', label: 'Mid-Substance / Extensor Belly', desc: 'Common referral zone OR mid-substance tendinopathy (distal to bony epicondyle).' },
-      { id: 'radial', x: 138, y: 144, r: 13, type: 'diff', label: 'Radial Tunnel (4–6 cm distal)', desc: 'Rule-out: Posterior Interosseous Nerve irritation (deep ache, worse with supination).' }
+      { id: 'primary', x: 92, y: 136, r: 13, type: 'primary', label: 'Lateral Epicondyle (Enthesis)', desc: 'Primary site: classic bony ECRB origin tenderness. Sharp with palm-down gripping.' },
+      { id: 'mid', x: 148, y: 136, r: 14, type: 'referral', label: 'Mid-Substance / Extensor Belly', desc: 'Common referral zone OR mid-substance tendinopathy (distal to bony epicondyle).' },
+      { id: 'radial', x: 172, y: 156, r: 13, type: 'diff', label: 'Radial Tunnel (4–6 cm distal)', desc: 'Rule-out: Posterior Interosseous Nerve irritation (deep ache, worse with supination).' }
     ]
   },
   rotator_cuff: {
@@ -135,10 +135,10 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'shoulder',
     hotspots: [
-      { id: 'primary', x: 138, y: 106, r: 20, type: 'primary', label: 'Mid-Lateral Deltoid', desc: 'Primary referral site for Rotator Cuff (RCRSP). Painful arc 60–120°.' },
-      { id: 'ac', x: 118, y: 54, r: 12, type: 'diff', label: 'AC Joint (Top Bump)', desc: 'Rule-out: AC joint pathology (1-finger sign on top; hurts reaching across chest).' },
-      { id: 'biceps', x: 96, y: 92, r: 12, type: 'diff', label: 'Anterior Groove', desc: 'Rule-out: Long Head of Biceps tendinopathy.' },
-      { id: 'neck', x: 76, y: 46, r: 14, type: 'diff', label: 'Upper Trap / Cervical', desc: 'Rule-out: Cervical spine referral (especially if pain goes below the elbow).' }
+      { id: 'primary', x: 230, y: 136, r: 18, type: 'primary', label: 'Mid-Lateral Deltoid', desc: 'Primary referral site for Rotator Cuff (RCRSP). Painful arc 60–120°.' },
+      { id: 'ac', x: 198, y: 74, r: 12, type: 'diff', label: 'AC Joint (Top Bump)', desc: 'Rule-out: AC joint pathology (1-finger sign on top; hurts reaching across chest).' },
+      { id: 'biceps', x: 224, y: 164, r: 12, type: 'diff', label: 'Anterior Groove (LHB)', desc: 'Rule-out: Long Head of Biceps tendinopathy.' },
+      { id: 'neck', x: 100, y: 74, r: 14, type: 'diff', label: 'Cervical Nerve Roots', desc: 'Rule-out: Cervical spine referral (especially if pain goes below the elbow).' }
     ]
   },
   gluteal: {
@@ -168,10 +168,10 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'hip',
     hotspots: [
-      { id: 'primary', x: 152, y: 88, r: 16, type: 'primary', label: 'Greater Trochanter', desc: 'Primary site: outer hip bone. Aggravated by side-lying & leg crossing.' },
-      { id: 'referral', x: 156, y: 138, r: 16, type: 'referral', label: 'Lateral Thigh Referral', desc: 'Common referral zone down the outer thigh toward the knee.' },
-      { id: 'groin', x: 102, y: 98, r: 15, type: 'diff', label: 'Anterior Groin (C-Sign)', desc: 'Rule-out: Hip OA / FAI / Labral tear (intra-articular joint).' },
-      { id: 'ischial', x: 84, y: 132, r: 12, type: 'diff', label: 'Sit-Bone (Ischial)', desc: 'Rule-out: Proximal Hamstring Tendinopathy.' }
+      { id: 'primary', x: 222, y: 142, r: 16, type: 'primary', label: 'Greater Trochanter', desc: 'Primary site: outer hip bone. Aggravated by side-lying & leg crossing.' },
+      { id: 'referral', x: 226, y: 192, r: 15, type: 'referral', label: 'Lateral Thigh / ITB Line', desc: 'Common referral zone down the outer thigh toward the knee.' },
+      { id: 'groin', x: 178, y: 128, r: 15, type: 'diff', label: 'Anterior Groin (C-Sign)', desc: 'Rule-out: Hip OA / FAI / Labral tear (intra-articular joint).' },
+      { id: 'ischial', x: 146, y: 166, r: 12, type: 'diff', label: 'Sit-Bone (Ischial)', desc: 'Rule-out: Proximal Hamstring Tendinopathy.' }
     ]
   },
   plantar: {
@@ -201,9 +201,9 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'foot',
     hotspots: [
-      { id: 'primary', x: 96, y: 132, r: 15, type: 'primary', label: 'Medial Heel Enthesis', desc: 'Primary site: sharp first-step morning pain at the medial calcaneal tubercle.' },
-      { id: 'arch', x: 136, y: 118, r: 14, type: 'referral', label: 'Medial Arch', desc: 'Common referral along the plantar fascia band.' },
-      { id: 'stress', x: 76, y: 104, r: 13, type: 'diff', label: 'Lateral/Medial Heel Wall', desc: 'Rule-out: Calcaneal Stress Fracture (positive squeeze test, worsens with load).' }
+      { id: 'primary', x: 64, y: 170, r: 15, type: 'primary', label: 'Medial Heel Enthesis', desc: 'Primary site: sharp first-step morning pain at the medial calcaneal tubercle.' },
+      { id: 'arch', x: 146, y: 170, r: 14, type: 'referral', label: 'Medial Arch / Fascia', desc: 'Common referral along the plantar fascia band.' },
+      { id: 'stress', x: 56, y: 142, r: 13, type: 'diff', label: 'Calcaneal Heel Wall', desc: 'Rule-out: Calcaneal Stress Fracture (positive squeeze test, worsens with load).' }
     ]
   },
   ankle_sprain: {
@@ -228,9 +228,9 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'ankle',
     hotspots: [
-      { id: 'primary', x: 114, y: 122, r: 15, type: 'primary', label: 'ATFL (Anterolateral)', desc: 'Primary site: anterior-inferior to outer ankle bone.' },
-      { id: 'high', x: 118, y: 74, r: 14, type: 'diff', label: 'Anterior Syndesmosis', desc: 'Rule-out: High Ankle Sprain (pain above joint line; longer rehab!).' },
-      { id: 'fifthmt', x: 76, y: 152, r: 12, type: 'diff', label: 'Base of 5th MT', desc: 'Rule-out: Fracture (Ottawa Ankle Rules bony palpation site).' }
+      { id: 'primary', x: 196, y: 146, r: 15, type: 'primary', label: 'ATFL (Anterolateral)', desc: 'Primary site: anterior-inferior to outer ankle bone.' },
+      { id: 'high', x: 198, y: 120, r: 14, type: 'diff', label: 'Anterior Syndesmosis', desc: 'Rule-out: High Ankle Sprain (pain above joint line; longer rehab!).' },
+      { id: 'fifthmt', x: 158, y: 174, r: 12, type: 'diff', label: 'Base of 5th MT', desc: 'Rule-out: Fracture (Ottawa Ankle Rules bony palpation site).' }
     ]
   },
   hamstring: {
@@ -255,9 +255,9 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'thigh',
     hotspots: [
-      { id: 'primary', x: 120, y: 106, r: 18, type: 'primary', label: 'Mid-Belly (Biceps Femoris)', desc: 'Primary site: faster healing muscle belly (~6–9 wks).' },
-      { id: 'proximal', x: 118, y: 54, r: 14, type: 'diff', label: 'Proximal Free Tendon', desc: 'Rule-out: Proximal tendon involvement (doubles recovery timeline!).' },
-      { id: 'sciatic', x: 144, y: 152, r: 13, type: 'diff', label: 'Posterior Knee -> Calf', desc: 'Rule-out: Sciatic/lumbar referral if pain crosses below the knee.' }
+      { id: 'primary', x: 158, y: 134, r: 16, type: 'primary', label: 'Mid-Belly (Biceps Femoris)', desc: 'Primary site: faster healing muscle belly (~6–9 wks).' },
+      { id: 'proximal', x: 142, y: 82, r: 14, type: 'diff', label: 'Proximal Free Tendon', desc: 'Rule-out: Proximal tendon involvement (doubles recovery timeline!).' },
+      { id: 'sciatic', x: 156, y: 194, r: 13, type: 'diff', label: 'Posterior Knee -> Calf', desc: 'Rule-out: Sciatic/lumbar referral if pain crosses below the knee.' }
     ]
   },
   acl: {
@@ -282,8 +282,8 @@ window.PhysioApp.PAIN_MAPS = {
     ],
     diagramType: 'knee',
     hotspots: [
-      { id: 'primary', x: 120, y: 92, r: 22, type: 'primary', label: 'Deep Central Joint', desc: 'Intra-articular graft remodeling zone & effusion monitoring.' },
-      { id: 'meniscus', x: 86, y: 102, r: 12, type: 'diff', label: 'Medial Joint Line', desc: 'Check concomitant meniscal repair restrictions.' }
+      { id: 'primary', x: 158, y: 130, r: 18, type: 'primary', label: 'Deep Central Joint (ACL)', desc: 'Intra-articular graft remodeling zone & effusion monitoring.' },
+      { id: 'meniscus', x: 184, y: 130, r: 12, type: 'diff', label: 'Medial Joint Line', desc: 'Check concomitant meniscal repair restrictions.' }
     ]
   },
   lumbar_disc: {
@@ -306,11 +306,11 @@ window.PhysioApp.PAIN_MAPS = {
         tip: 'Immediate emergency surgical referral — never miss this screen!'
       }
     ],
-    diagramType: 'spine',
+    diagramType: 'lumbar',
     hotspots: [
-      { id: 'primary', x: 118, y: 62, r: 16, type: 'primary', label: 'Lumbar Segment (L4–S1)', desc: 'Source level — watch for symptoms centralizing back up here.' },
-      { id: 'referral', x: 132, y: 140, r: 18, type: 'referral', label: 'Dermatomal Leg Referral', desc: 'Classic L5/S1 radicular pain radiating below the knee.' },
-      { id: 'cauda', x: 106, y: 102, r: 12, type: 'diff', label: 'Saddle Region (Red Flag)', desc: 'EMERGENCY screen: numbness here + bladder/bowel changes = ED immediately.' }
+      { id: 'primary', x: 156, y: 68, r: 15, type: 'primary', label: 'Lumbar Segment (L4–S1)', desc: 'Source level — watch for symptoms centralizing back up here.' },
+      { id: 'referral', x: 188, y: 176, r: 16, type: 'referral', label: 'Dermatomal Leg Referral', desc: 'Classic L5/S1 radicular pain radiating below the knee.' },
+      { id: 'cauda', x: 156, y: 112, r: 12, type: 'diff', label: 'Saddle Region (Red Flag)', desc: 'EMERGENCY screen: numbness here + bladder/bowel changes = ED immediately.' }
     ]
   }
 };
@@ -2135,9 +2135,9 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
     ],
     diagramType: 'ankle',
     hotspots: [
-      { id: 'primary', x: 152, y: 134, r: 15, type: 'primary', label: 'Calcaneal Enthesis', desc: 'Primary site: compression-sensitive attachment. Keep heel raises on FLAT ground!' },
-      { id: 'mid', x: 148, y: 88, r: 14, type: 'diff', label: 'Mid-Portion (2–6 cm up)', desc: 'Rule-out: Mid-Portion Achilles (different rehab — tolerates step drops).' },
-      { id: 'plantar', x: 120, y: 158, r: 12, type: 'diff', label: 'Inferior Heel', desc: 'Rule-out: Plantar Fasciopathy.' }
+      { id: 'primary', x: 248, y: 168, r: 15, type: 'primary', label: 'Calcaneal Enthesis', desc: 'Primary site: compression-sensitive attachment. Keep heel raises on FLAT ground!' },
+      { id: 'mid', x: 242, y: 122, r: 14, type: 'diff', label: 'Mid-Portion (2–6 cm up)', desc: 'Rule-out: Mid-Portion Achilles (different rehab — tolerates step drops).' },
+      { id: 'plantar', x: 222, y: 196, r: 12, type: 'diff', label: 'Inferior Heel', desc: 'Rule-out: Plantar Fasciopathy.' }
     ]
   },
   golfers_elbow: {
@@ -2152,11 +2152,11 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Behind the inner bump + pinky/ring finger tingling', likely: 'Cubital Tunnel (Ulnar Nerve Irritation)', tip: 'Worse with prolonged elbow bending (phone/sleeping).' },
       { spot: 'Deep joint-line pop in throwing athlete', likely: 'UCL (Medial Ligament) Sprain', tip: 'Valgus stress reproduces instability/pain.' }
     ],
-    diagramType: 'elbow',
+    diagramType: 'elbow_medial',
     hotspots: [
-      { id: 'primary', x: 98, y: 82, r: 14, type: 'primary', label: 'Medial Epicondyle', desc: 'Primary site: flexor-pronator origin. Provoked by heavy pulling & golf swings.' },
-      { id: 'forearm', x: 124, y: 118, r: 14, type: 'referral', label: 'Inner Forearm Flexors', desc: 'Common referral zone down the flexor wad.' },
-      { id: 'ulnar', x: 82, y: 98, r: 12, type: 'diff', label: 'Cubital Tunnel (Behind Bump)', desc: 'Rule-out: Ulnar nerve irritation if 4th/5th fingers tingle!' }
+      { id: 'primary', x: 108, y: 118, r: 14, type: 'primary', label: 'Medial Epicondyle', desc: 'Primary site: flexor-pronator origin. Provoked by heavy pulling & golf swings.' },
+      { id: 'forearm', x: 176, y: 148, r: 14, type: 'referral', label: 'Inner Forearm Flexors', desc: 'Common referral zone down the flexor wad.' },
+      { id: 'ulnar', x: 96, y: 140, r: 12, type: 'diff', label: 'Cubital Tunnel (Ulnar Nerve)', desc: 'Rule-out: Ulnar nerve irritation if 4th/5th fingers tingle!' }
     ]
   },
   proximal_hamstring: {
@@ -2173,9 +2173,9 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
     ],
     diagramType: 'thigh',
     hotspots: [
-      { id: 'primary', x: 118, y: 50, r: 15, type: 'primary', label: 'Sit-Bone (Ischial Tuberosity)', desc: 'Primary site: compression-sensitive! Stop toe-touch stretches & pad hard chairs.' },
-      { id: 'upper', x: 118, y: 98, r: 15, type: 'referral', label: 'Upper Posterior Thigh', desc: 'Common dull ache referral zone.' },
-      { id: 'sciatic', x: 144, y: 152, r: 13, type: 'diff', label: 'Below Knee / Calf', desc: 'Rule-out: Sciatic nerve / lumbar referral.' }
+      { id: 'primary', x: 142, y: 82, r: 15, type: 'primary', label: 'Sit-Bone (Ischial Tuberosity)', desc: 'Primary site: compression-sensitive! Stop toe-touch stretches & pad hard chairs.' },
+      { id: 'upper', x: 154, y: 116, r: 15, type: 'referral', label: 'Upper Posterior Thigh', desc: 'Common dull ache referral zone.' },
+      { id: 'sciatic', x: 156, y: 194, r: 13, type: 'diff', label: 'Below Knee / Sciatic', desc: 'Rule-out: Sciatic nerve / lumbar referral.' }
     ]
   },
   de_quervain: {
@@ -2190,10 +2190,10 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Lower down at the fleshy base of the thumb palm-side', likely: '1st CMC (Thumb Base) Osteoarthritis', tip: 'Positive axial grind test; very common > 50yo.' },
       { spot: '4–6 cm up the forearm with squeaking/crepitus', likely: 'Intersection Syndrome', tip: 'Higher up the dorsal forearm than De Quervain’s.' }
     ],
-    diagramType: 'elbow',
+    diagramType: 'wrist',
     hotspots: [
-      { id: 'primary', x: 134, y: 152, r: 15, type: 'primary', label: 'Radial Styloid (Thumb Side)', desc: 'Primary site: 1st dorsal compartment. Scoop palm-up instead of thumb-up!' },
-      { id: 'forearm', x: 116, y: 114, r: 13, type: 'diff', label: 'Mid-Forearm (Intersection)', desc: 'Rule-out: Intersection Syndrome (4–6 cm proximal to wrist).' }
+      { id: 'primary', x: 132, y: 184, r: 14, type: 'primary', label: 'Radial Styloid (1st Dorsal)', desc: 'Primary site: 1st dorsal compartment. Scoop palm-up instead of thumb-up!' },
+      { id: 'forearm', x: 126, y: 214, r: 13, type: 'diff', label: 'Distal Forearm (Intersection)', desc: 'Rule-out: Intersection Syndrome (4–6 cm proximal to wrist).' }
     ]
   },
   pfp: {
@@ -2210,9 +2210,9 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
     ],
     diagramType: 'knee',
     hotspots: [
-      { id: 'primary', x: 120, y: 78, r: 22, type: 'primary', label: 'Peripatellar (Whole Palm)', desc: 'Primary zone: diffuse front-knee ache. Responds to hip + quad strengthening.' },
-      { id: 'tendon', x: 120, y: 114, r: 11, type: 'diff', label: 'Inferior Pole (1-Finger)', desc: 'Rule-out: Patellar Tendinopathy (crisp pinpoint spot).' },
-      { id: 'meniscus', x: 88, y: 102, r: 11, type: 'diff', label: 'Medial Joint Line', desc: 'Rule-out: Meniscal / OA joint-line pain.' }
+      { id: 'primary', x: 158, y: 92, r: 18, type: 'primary', label: 'Peripatellar (Whole Palm)', desc: 'Primary zone: diffuse front-knee ache. Responds to hip + quad strengthening.' },
+      { id: 'tendon', x: 158, y: 118, r: 11, type: 'diff', label: 'Inferior Pole (1-Finger)', desc: 'Rule-out: Patellar Tendinopathy (crisp pinpoint spot).' },
+      { id: 'meniscus', x: 184, y: 130, r: 11, type: 'diff', label: 'Medial Joint Line', desc: 'Rule-out: Meniscal / OA joint-line pain.' }
     ]
   },
   frozen_shoulder: {
@@ -2229,9 +2229,9 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
     ],
     diagramType: 'shoulder',
     hotspots: [
-      { id: 'primary', x: 128, y: 88, r: 22, type: 'primary', label: 'Deep Joint Capsule', desc: 'Primary site: global capsular tightness blocking passive external rotation.' },
-      { id: 'referral', x: 138, y: 132, r: 15, type: 'referral', label: 'Outer Arm Referral', desc: 'Common deep aching referral down the upper arm.' },
-      { id: 'ac', x: 118, y: 54, r: 11, type: 'diff', label: 'AC Joint (Top)', desc: 'Rule-out: AC joint sprain/OA.' }
+      { id: 'primary', x: 204, y: 122, r: 18, type: 'primary', label: 'Deep Joint Capsule', desc: 'Primary site: global capsular tightness blocking passive external rotation.' },
+      { id: 'referral', x: 236, y: 164, r: 14, type: 'referral', label: 'Outer Arm Referral', desc: 'Common deep aching referral down the upper arm.' },
+      { id: 'ac', x: 198, y: 74, r: 11, type: 'diff', label: 'AC Joint (Top)', desc: 'Rule-out: AC joint sprain/OA.' }
     ]
   },
   knee_oa: {
@@ -2248,9 +2248,9 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
     ],
     diagramType: 'knee',
     hotspots: [
-      { id: 'primary', x: 94, y: 102, r: 17, type: 'primary', label: 'Medial Joint Line', desc: 'Primary OA zone: thrives on progressive quad/hip strengthening.' },
-      { id: 'deep', x: 120, y: 88, r: 16, type: 'referral', label: 'Deep Joint Ache', desc: 'Diffuse joint stiffness that eases with gentle cycling/walking.' },
-      { id: 'pes', x: 96, y: 142, r: 12, type: 'diff', label: 'Pes Anserinus (Below Joint)', desc: 'Rule-out: Pes anserinus tenderness below the joint line.' }
+      { id: 'primary', x: 184, y: 130, r: 15, type: 'primary', label: 'Medial Joint Line', desc: 'Primary OA zone: thrives on progressive quad/hip strengthening.' },
+      { id: 'deep', x: 158, y: 118, r: 15, type: 'referral', label: 'Deep Joint Ache', desc: 'Diffuse joint stiffness that eases with gentle cycling/walking.' },
+      { id: 'pes', x: 182, y: 168, r: 12, type: 'diff', label: 'Pes Anserinus (Below Joint)', desc: 'Rule-out: Pes anserinus tenderness below the joint line.' }
     ]
   },
   calf_strain: {
@@ -2265,11 +2265,11 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Narrow cord 2–6 cm above heel bone', likely: 'Achilles Tendinopathy / Rupture', tip: 'Always perform Thompson test if acute pop!' },
       { spot: 'Diffuse warm, swollen, tender calf with NO tear', likely: 'DVT (Red Flag)', tip: 'Urgent medical screen if swollen/warm without sports trauma.' }
     ],
-    diagramType: 'thigh',
+    diagramType: 'calf',
     hotspots: [
-      { id: 'primary', x: 112, y: 78, r: 18, type: 'primary', label: 'Medial Gastroc Belly', desc: 'Classic "tennis leg" sudden sharp pull site.' },
-      { id: 'soleus', x: 122, y: 132, r: 16, type: 'referral', label: 'Deep Lower Soleus', desc: 'Common runner’s soleus strain site — train bent-knee!' },
-      { id: 'achilles', x: 120, y: 168, r: 12, type: 'diff', label: 'Achilles Tendon', desc: 'Rule-out: Achilles tendinopathy or rupture.' }
+      { id: 'primary', x: 144, y: 88, r: 16, type: 'primary', label: 'Medial Gastroc Belly', desc: 'Classic "tennis leg" sudden sharp pull site.' },
+      { id: 'soleus', x: 156, y: 134, r: 15, type: 'referral', label: 'Deep Lower Soleus', desc: 'Common runner’s soleus strain site — train bent-knee!' },
+      { id: 'achilles', x: 156, y: 178, r: 12, type: 'diff', label: 'Achilles Tendon', desc: 'Rule-out: Achilles tendinopathy or rupture.' }
     ]
   },
   shin_splints: {
@@ -2284,10 +2284,10 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Crisp 1-finger pinpoint (< 2 cm) on bone + night pain', likely: 'Tibial Stress Fracture (Red Flag!)', tip: 'Stop running immediately — needs medical imaging & offloading!' },
       { spot: 'Outer-front fleshy shin muscle bursting tight during run', likely: 'Exertional Compartment Syndrome', tip: 'Tightness & foot numbness that stops 10 mins after stopping run.' }
     ],
-    diagramType: 'thigh',
+    diagramType: 'shin',
     hotspots: [
-      { id: 'primary', x: 102, y: 122, r: 20, type: 'primary', label: 'Diffuse Inner Shin (>5 cm)', desc: 'Classic MTSS zone: deload impact & build soleus strength.' },
-      { id: 'stress', x: 108, y: 84, r: 11, type: 'diff', label: 'Pinpoint Bony Spot (<2 cm)', desc: 'Rule-out: Tibial Stress Fracture (especially if hop/night pain!).' }
+      { id: 'primary', x: 166, y: 134, r: 18, type: 'primary', label: 'Diffuse Inner Shin (>5 cm)', desc: 'Classic MTSS zone: deload impact & build soleus strength.' },
+      { id: 'stress', x: 162, y: 102, r: 11, type: 'diff', label: 'Pinpoint Bony Spot (<2 cm)', desc: 'Rule-out: Tibial Stress Fracture (especially if hop/night pain!).' }
     ]
   },
   cervical_radic: {
@@ -2302,11 +2302,11 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Outer upper arm ONLY (never below elbow) + painful arc', likely: 'Rotator Cuff Tendinopathy', tip: 'Pain traveling below the elbow strongly favors the neck!' },
       { spot: 'Clumsy hands + unsteady walking + bilateral tingling', likely: 'Cervical Myelopathy (URGENT Red Flag)', tip: 'Requires prompt medical/surgical evaluation.' }
     ],
-    diagramType: 'spine',
+    diagramType: 'cervical',
     hotspots: [
-      { id: 'primary', x: 118, y: 44, r: 15, type: 'primary', label: 'Lower Cervical (C5–C7)', desc: 'Primary source level — watch for arm pain centralizing back up here!' },
-      { id: 'scapula', x: 140, y: 92, r: 16, type: 'referral', label: 'Medial Scapula & Arm', desc: 'Classic cervical nerve referral into shoulder blade and arm.' },
-      { id: 'myelo', x: 96, y: 66, r: 12, type: 'diff', label: 'Cord Screen (Myelopathy)', desc: 'Red Flag screen: clumsy hands or balance changes = urgent referral.' }
+      { id: 'primary', x: 126, y: 92, r: 15, type: 'primary', label: 'Lower Cervical (C5–C7)', desc: 'Primary source level — watch for arm pain centralizing back up here!' },
+      { id: 'scapula', x: 184, y: 140, r: 15, type: 'referral', label: 'Medial Scapula & Arm', desc: 'Classic cervical nerve referral into shoulder blade and arm.' },
+      { id: 'myelo', x: 122, y: 62, r: 12, type: 'diff', label: 'Cord Screen (Myelopathy)', desc: 'Red Flag screen: clumsy hands or balance changes = urgent referral.' }
     ]
   }
 });
@@ -2404,10 +2404,11 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Pinky & half of ring finger tingling', likely: 'Ulnar Nerve (Cubital / Guyon’s Canal)', tip: 'Never median nerve if the pinky is numb!' },
       { spot: 'Thumb-side wrist bone sharp pain (no numbness)', likely: 'De Quervain’s Tenosynovitis', tip: 'Mechanical tendon pain rather than nerve paresthesia.' }
     ],
-    diagramType: 'elbow',
+    diagramType: 'wrist',
     hotspots: [
-      { id: 'primary', x: 140, y: 162, r: 16, type: 'primary', label: 'Carpal Tunnel (Volar Wrist)', desc: 'Primary compression site: neutral night splint relieves nocturnal edema.' },
-      { id: 'forearm', x: 118, y: 120, r: 13, type: 'referral', label: 'Anterior Forearm Ache', desc: 'Occasional proximal aching referral.' }
+      { id: 'primary', x: 154, y: 162, r: 15, type: 'primary', label: 'Carpal Tunnel (Volar Wrist)', desc: 'Primary compression site: neutral night splint relieves nocturnal edema.' },
+      { id: 'digits', x: 152, y: 102, r: 14, type: 'referral', label: 'Median 3.5 Digits (Spares Pinky)', desc: 'Classic tingling map: thumb, index, middle & radial half of ring finger.' },
+      { id: 'forearm', x: 152, y: 204, r: 12, type: 'diff', label: 'Anterior Forearm Ache', desc: 'Occasional proximal aching referral.' }
     ]
   },
   chronic_lbp: {
@@ -2422,10 +2423,10 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Sharp electric shooting below knee + numbness/weakness', likely: 'Lumbar Radiculopathy (Disc/Nerve)', tip: 'Screen myotomes, reflexes, and straight-leg raise.' },
       { spot: 'Age < 40, >45 min morning stiffness improving with exercise', likely: 'Axial Spondyloarthritis (Zebra!)', tip: 'Consider inflammatory back pain screen.' }
     ],
-    diagramType: 'spine',
+    diagramType: 'lumbar',
     hotspots: [
-      { id: 'primary', x: 118, y: 66, r: 22, type: 'primary', label: 'Diffuse Lower Back', desc: 'Protected & sensitized zone: graded exposure + relaxed movement retrains the alarm.' },
-      { id: 'buttock', x: 126, y: 108, r: 15, type: 'referral', label: 'Upper Buttock Ache', desc: 'Common non-radicular somatic referral.' }
+      { id: 'primary', x: 156, y: 58, r: 18, type: 'primary', label: 'Diffuse Lower Back', desc: 'Protected & sensitized zone: graded exposure + relaxed movement retrains the alarm.' },
+      { id: 'buttock', x: 176, y: 92, r: 14, type: 'referral', label: 'Upper Buttock / SIJ Ache', desc: 'Common non-radicular somatic referral.' }
     ]
   },
   pad_claudication: {
@@ -2440,10 +2441,10 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Leg heaviness that ONLY eases when SITTING or leaning forward', likely: 'Lumbar Spinal Stenosis (Neurogenic)', tip: 'Standing still does NOT relieve spinal stenosis; leaning on a shopping cart does!' },
       { spot: 'Sudden sharp pop during sprint/sport', likely: 'Calf Muscle Strain', tip: 'Mechanical tear vs. predictable exertional vascular cramp.' }
     ],
-    diagramType: 'thigh',
+    diagramType: 'calf',
     hotspots: [
-      { id: 'primary', x: 120, y: 112, r: 20, type: 'primary', label: 'Posterior Calf (Claudication)', desc: 'Primary ischemic cramp site: supervised walk-rest intervals grow collateral vessels!' },
-      { id: 'foot', x: 120, y: 168, r: 13, type: 'diff', label: 'Foot / Toes (Red Flag Check)', desc: 'Always check for cold/pale skin, pulses, or non-healing ulcers!' }
+      { id: 'primary', x: 156, y: 102, r: 18, type: 'primary', label: 'Posterior Calf (Claudication)', desc: 'Primary ischemic cramp site: supervised walk-rest intervals grow collateral vessels!' },
+      { id: 'foot', x: 156, y: 212, r: 13, type: 'diff', label: 'Foot / Toes (Red Flag Check)', desc: 'Always check for cold/pale skin, pulses, or non-healing ulcers!' }
     ]
   },
   venous_insufficiency: {
@@ -2458,10 +2459,10 @@ Object.assign(window.PhysioApp.PAIN_MAPS, {
       { spot: 'Sudden NEW one-sided hot, red, swollen calf', likely: 'Acute DVT (URGENT Red Flag)', tip: 'Immediate medical referral before any exercise!' },
       { spot: 'Cramping on walking that clears in 2 mins of standing', likely: 'Arterial PAD (Claudication)', tip: 'Check arterial pulses before recommending compression stockings!' }
     ],
-    diagramType: 'ankle',
+    diagramType: 'shin',
     hotspots: [
-      { id: 'primary', x: 116, y: 116, r: 20, type: 'primary', label: 'Medial Gaiter & Ankle', desc: 'Primary venous stasis zone: calf-pump strength + ankle mobility improve return.' },
-      { id: 'calf', x: 126, y: 64, r: 16, type: 'referral', label: 'Calf Muscle Pump', desc: 'Your "second heart" — heel raises & walking squeeze fluid back up!' }
+      { id: 'primary', x: 162, y: 172, r: 16, type: 'primary', label: 'Medial Gaiter & Ankle', desc: 'Primary venous stasis zone: calf-pump strength + ankle mobility improve return.' },
+      { id: 'calf', x: 186, y: 92, r: 16, type: 'referral', label: 'Calf Muscle Pump', desc: 'Your "second heart" — heel raises & walking squeeze fluid back up!' }
     ]
   }
 });

@@ -267,114 +267,97 @@ window.PhysioApp.updateChartScrubber = function (container, week) {
 };
 
 /**
- * Renders an interactive anatomical silhouette SVG with clear landmarks & clickable pain hotspots
+ * Renders an interactive medical-atlas anatomical plate (320x240) with clickable clinical hotspots
  */
 window.PhysioApp.renderPainMapSVG = function (painMap, activeHotspotId) {
-  const silhouettes = {
-    ankle: `
-      <path d="M98 18 L142 18 L146 95 C148 118 156 132 152 146 C148 162 124 166 95 164 L54 164 C42 164 40 148 56 142 L92 126 C98 116 98 85 98 18 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <!-- Tibia/Fibula + Calcaneus bony landmarks -->
-      <path d="M112 22 L112 114" stroke="#C4D3CB" stroke-width="8" stroke-linecap="round" />
-      <circle cx="114" cy="116" r="10" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.8" />
-      <ellipse cx="140" cy="144" rx="14" ry="12" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.6" />
-      <!-- Achilles tendon band -->
-      <path d="M140 24 C142 65 146 105 150 134" fill="none" stroke="#89A398" stroke-width="4.5" stroke-linecap="round" />
-      <text x="172" y="88" class="anat-lbl">Achilles</text>
-      <text x="166" y="146" class="anat-lbl">Heel Bone</text>
-      <text x="42" y="128" class="anat-lbl">Malleolus</text>
-    `,
-    knee: `
-      <path d="M84 16 L156 16 L150 78 C154 94 152 114 146 132 L144 184 L96 184 L94 132 C88 114 86 94 90 78 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <!-- Femur & Tibia outlines -->
-      <path d="M104 18 L104 64 M136 18 L136 64" stroke="#C4D3CB" stroke-width="2" />
-      <path d="M104 136 L104 182 M136 136 L136 182" stroke="#C4D3CB" stroke-width="2" />
-      <!-- Patella & Patellar tendon -->
-      <ellipse cx="120" cy="80" rx="22" ry="20" fill="#FFFFFF" stroke="#89A398" stroke-width="2" />
-      <path d="M112 100 L112 146 M128 100 L128 146" stroke="#89A398" stroke-width="2.4" stroke-dasharray="3 2" />
-      <circle cx="120" cy="148" r="7" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.6" />
-      <text x="160" y="76" class="anat-lbl">Patella</text>
-      <text x="156" y="150" class="anat-lbl">Tib. Tub.</text>
-    `,
-    elbow: `
-      <path d="M62 18 L106 18 L114 78 L158 176 L118 186 L82 104 C74 88 68 62 62 18 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <!-- Humerus -> Lateral Epicondyle -> Forearm extensors -->
-      <path d="M84 22 L96 76" stroke="#C4D3CB" stroke-width="9" stroke-linecap="round" />
-      <circle cx="98" cy="82" r="11" fill="#FFFFFF" stroke="#89A398" stroke-width="2" />
-      <path d="M104 90 L138 168" stroke="#89A398" stroke-width="3" stroke-dasharray="4 3" />
-      <text x="122" y="74" class="anat-lbl">Lat. Epicondyle</text>
-      <text x="152" y="114" class="anat-lbl">Extensor Wad</text>
-      <text x="156" y="152" class="anat-lbl">Radial Tunnel</text>
-    `,
-    shoulder: `
-      <path d="M44 48 C68 40 96 40 126 52 C150 62 160 84 158 118 L154 184 L114 184 L114 114 L52 122 L44 48 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <!-- Clavicle + Acromion + Humeral Head -->
-      <path d="M54 56 L118 54" stroke="#89A398" stroke-width="4" stroke-linecap="round" />
-      <circle cx="128" cy="84" r="18" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.8" />
-      <path d="M128 102 L134 176" stroke="#C4D3CB" stroke-width="8" stroke-linecap="round" />
-      <text x="136" y="48" class="anat-lbl">AC Joint</text>
-      <text x="164" y="110" class="anat-lbl">Lat. Deltoid</text>
-      <text x="26" y="40" class="anat-lbl">Cervical</text>
-    `,
-    hip: `
-      <path d="M64 24 L148 24 C160 58 166 84 164 112 L158 184 L112 184 L106 116 L84 132 L64 24 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <!-- Pelvis + Hip Joint + Greater Trochanter + ITB line -->
-      <circle cx="110" cy="86" r="15" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.8" />
-      <circle cx="148" cy="88" r="11" fill="#FFFFFF" stroke="#89A398" stroke-width="2" />
-      <path d="M150 100 L154 178" stroke="#89A398" stroke-width="3" stroke-dasharray="4 3" />
-      <text x="166" y="84" class="anat-lbl">Trochanter</text>
-      <text x="34" y="102" class="anat-lbl">Groin</text>
-      <text x="166" y="142" class="anat-lbl">ITB Line</text>
-    `,
-    foot: `
-      <path d="M60 118 C60 88 94 82 134 94 L190 112 C204 118 204 138 186 144 L94 148 C70 148 60 136 60 118 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <ellipse cx="88" cy="122" rx="18" ry="15" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.8" />
-      <path d="M88 138 C118 128 148 128 180 134" fill="none" stroke="#89A398" stroke-width="3.2" stroke-dasharray="4 2" />
-      <text x="58" y="80" class="anat-lbl">Calcaneus</text>
-      <text x="130" y="164" class="anat-lbl">Plantar Fascia</text>
-    `,
-    thigh: `
-      <path d="M84 20 L156 20 C158 76 152 132 144 182 L96 182 C88 132 82 76 84 20 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <circle cx="118" cy="48" r="10" fill="#FFFFFF" stroke="#9BB0A6" stroke-width="1.8" />
-      <path d="M118 58 L118 172" stroke="#89A398" stroke-width="3.5" stroke-dasharray="4 3" />
-      <text x="158" y="54" class="anat-lbl">Sit-Bone</text>
-      <text x="158" y="108" class="anat-lbl">Mid-Belly</text>
-    `,
-    spine: `
-      <path d="M98 18 L138 18 L144 96 L156 182 L120 182 L114 112 L106 182 L76 182 L88 96 Z" fill="#EDF2EF" stroke="#A6B8AF" stroke-width="2.2" />
-      <!-- Lumbar vertebrae blocks -->
-      <rect x="110" y="34" width="16" height="9" rx="2" fill="#FFFFFF" stroke="#89A398" stroke-width="1.5" />
-      <rect x="110" y="48" width="16" height="9" rx="2" fill="#FFFFFF" stroke="#89A398" stroke-width="1.5" />
-      <rect x="110" y="62" width="16" height="9" rx="2" fill="#FFFFFF" stroke="#89A398" stroke-width="1.5" />
-      <path d="M118 72 C122 100 130 132 138 176" fill="none" stroke="#C86D51" stroke-width="2.6" stroke-dasharray="4 3" opacity="0.75" />
-      <text x="148" y="56" class="anat-lbl">L4–S1</text>
-      <text x="154" y="142" class="anat-lbl">Sciatic Path</text>
-    `
+  const plateMap = {
+    ankle: 'ankle',
+    foot: 'foot',
+    knee: 'knee',
+    shoulder: 'shoulder',
+    hip: 'hip',
+    thigh: 'thigh',
+    elbow: 'elbow_lateral',
+    elbow_lateral: 'elbow_lateral',
+    elbow_medial: 'elbow_medial',
+    wrist: 'wrist',
+    calf: 'calf',
+    shin: 'shin',
+    spine: 'lumbar',
+    lumbar: 'lumbar',
+    cervical: 'cervical'
   };
 
-  const bg = silhouettes[painMap.diagramType] || silhouettes.knee;
+  const plateKey = plateMap[painMap.diagramType] || 'knee';
+  const imgHref = `assets/anatomy/${plateKey}.jpg`;
 
-  const hotspotsHTML = painMap.hotspots
+  const colorMap = {
+    primary: { fill: '#C85A39', ring: '#F4B8A4', stroke: '#FFFFFF' },
+    referral: { fill: '#D99B26', ring: '#F9DFA0', stroke: '#FFFFFF' },
+    diff: { fill: '#0D6E66', ring: '#9BD5C9', stroke: '#FFFFFF' }
+  };
+
+  const activeSpot =
+    painMap.hotspots.find((h) => h.id === activeHotspotId) || painMap.hotspots[0];
+
+  // Render non-active hotspots first, then active hotspot on top so its ring/tag is never occluded
+  const ordered = [
+    ...painMap.hotspots.filter((h) => h.id !== (activeSpot && activeSpot.id)),
+    ...(activeSpot ? [activeSpot] : [])
+  ];
+
+  const hotspotsHTML = ordered
     .map((h) => {
-      const isSelected = h.id === activeHotspotId;
-      const colorMap = {
-        primary: { fill: '#C86D51', ring: '#F3D3C7' },
-        referral: { fill: '#D99B26', ring: '#FEF3C7' },
-        diff: { fill: '#4A7C6F', ring: '#D5E8E2' }
-      };
+      const isSelected = activeSpot && h.id === activeSpot.id;
       const c = colorMap[h.type] || colorMap.diff;
+      const baseR = Math.max(10, Math.min(20, h.r || 14));
+      const outerR = isSelected ? baseR + 6 : baseR + 1;
+      const dotR = isSelected ? 7.2 : 5.6;
+
       return `
-        <g class="pain-hotspot ${isSelected ? 'is-active' : ''}" data-hotspot-id="${h.id}" style="cursor:pointer;">
-          <circle cx="${h.x}" cy="${h.y}" r="${h.r + (isSelected ? 6 : 3)}" fill="${c.ring}" opacity="${isSelected ? '0.9' : '0.65'}" />
-          <circle cx="${h.x}" cy="${h.y}" r="${h.r * 0.58}" fill="${c.fill}" stroke="#FFFFFF" stroke-width="2.2" />
+        <g class="pain-hotspot ${isSelected ? 'is-active' : ''}" data-hotspot-id="${h.id}" role="button" tabindex="0" aria-label="${h.label}">
+          <title>${h.label}</title>
+          <circle class="hotspot-halo" cx="${h.x}" cy="${h.y}" r="${outerR}" fill="${c.ring}" fill-opacity="${isSelected ? '0.42' : '0.32'}" stroke="${c.fill}" stroke-width="${isSelected ? '1.8' : '1.1'}" stroke-opacity="${isSelected ? '0.85' : '0.45'}" />
+          <circle cx="${h.x}" cy="${h.y}" r="${dotR}" fill="${c.fill}" stroke="${c.stroke}" stroke-width="2.2" filter="url(#pinShadow)" />
+          ${isSelected ? `<circle cx="${h.x}" cy="${h.y}" r="2.2" fill="#FFFFFF" />` : ''}
         </g>
       `;
     })
     .join('');
 
+  // Floating crisp anatomical tag anchored cleanly above or below the active hotspot
+  let activeTagHTML = '';
+  if (activeSpot) {
+    const labelText = activeSpot.label || '';
+    const boxW = Math.min(220, Math.max(78, labelText.length * 6.1 + 18));
+    const boxH = 21;
+    const placeBelow = activeSpot.y < 42;
+    const boxY = placeBelow ? activeSpot.y + 16 : activeSpot.y - 16 - boxH;
+    const boxX = Math.max(6, Math.min(314 - boxW, activeSpot.x - boxW / 2));
+    const c = colorMap[activeSpot.type] || colorMap.diff;
+
+    activeTagHTML = `
+      <g class="hotspot-tag-pill" style="pointer-events:none;">
+        <line x1="${activeSpot.x}" y1="${placeBelow ? activeSpot.y + 8 : activeSpot.y - 8}" x2="${activeSpot.x}" y2="${placeBelow ? boxY : boxY + boxH}" stroke="#0F1F1B" stroke-width="1.3" stroke-opacity="0.7" />
+        <rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="6" fill="#0F1F1B" fill-opacity="0.9" stroke="${c.ring}" stroke-width="1.2" />
+        <text x="${boxX + boxW / 2}" y="${boxY + 13.8}" text-anchor="middle" style="font-size:9.8px; font-weight:700; fill:#FFFFFF; font-family:var(--font-sans);">${labelText}</text>
+      </g>
+    `;
+  }
+
   return `
-    <svg viewBox="0 0 240 200" class="pain-map-svg" role="img" aria-label="Anatomical pain location diagram for ${painMap.regionLabel}">
-      ${bg}
-      ${hotspotsHTML}
-    </svg>
+    <div class="pain-map-plate">
+      <svg viewBox="0 0 320 240" class="pain-map-svg" role="img" aria-label="Anatomical pain location diagram for ${painMap.regionLabel}">
+        <defs>
+          <filter id="pinShadow" x="-40%" y="-40%" width="180%" height="180%">
+            <feDropShadow dx="0" dy="1.2" stdDeviation="1.4" flood-color="#0F1F1B" flood-opacity="0.32" />
+          </filter>
+        </defs>
+        <rect x="0" y="0" width="320" height="240" fill="#FFFFFF" />
+        <image href="${imgHref}" x="0" y="0" width="320" height="240" preserveAspectRatio="xMidYMid meet" />
+        ${hotspotsHTML}
+        ${activeTagHTML}
+      </svg>
+    </div>
   `;
 };

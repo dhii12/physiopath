@@ -819,9 +819,16 @@
     }
 
     stageEl.querySelectorAll('.pain-hotspot').forEach((g) => {
-      g.addEventListener('click', () => {
+      const selectSpot = () => {
         state.activeHotspotId = g.getAttribute('data-hotspot-id');
         renderMainStage();
+      };
+      g.addEventListener('click', selectSpot);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          ev.preventDefault();
+          selectSpot();
+        }
       });
     });
   }
